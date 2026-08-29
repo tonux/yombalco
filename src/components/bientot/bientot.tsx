@@ -119,8 +119,10 @@ export function Bientot({
       style={s("min-height:100vh; display:flex; flex-direction:column; background:var(--carte); color:var(--texte); font-family:var(--font-corps),Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased;")}
     >
       {/* Le ruban se déroule depuis la gauche : c'est le premier mouvement de
-          la page, et il annonce le drapeau avant tout le reste. */}
-      <div style={s("height:8px; background:var(--ruban); transform-origin:left; animation:jp-barre 1.1s cubic-bezier(.2,.8,.2,1) both;")} />
+          la page, et il annonce le drapeau avant tout le reste. 10 px plutôt
+          que 8 : l'étoile du jaune a besoin de cette hauteur pour se lire
+          comme une étoile et non comme un point vert. */}
+      <div style={s("height:10px; background:var(--ruban); transform-origin:left; animation:jp-barre 1.1s cubic-bezier(.2,.8,.2,1) both;")} />
 
       <main style={s("flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:34px; padding:56px 28px 40px; text-align:center;")}>
         <Marque src={logo} />
