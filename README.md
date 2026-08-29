@@ -35,6 +35,12 @@ elle est lue à chaque requête, comme le drapeau :
 DATE_LANCEMENT=2026-10-01T08:00:00+00:00   # valeur par défaut si absente
 ```
 
+Les autres variables (`APP_TOKEN`, `RESEND_API_KEY`, `MAIL_EXPEDITEUR`,
+`MAIL_REPONSE`) sont décrites dans `.env.example`. Garder `MAIL_EXPEDITEUR`
+**entre guillemets** : un `#` non protégé y serait lu comme un début de
+commentaire, la variable vaudrait la chaîne vide et aucun courriel ne partirait,
+sans la moindre erreur visible.
+
 Le drapeau est lu à **chaque requête** (`export const dynamic = "force-dynamic"`
 dans `src/app/page.tsx`) et non figé à la compilation : le basculer puis
 redémarrer suffit, sans reconstruire.
@@ -48,15 +54,36 @@ Deux points à connaître avant la mise en ligne :
   pas de couche alpha, la page d'attente est blanche : l'image s'y pose sans
   tuile ni contour. S'il disparaît, `page.tsx` s'en aperçoit avant le rendu et
   bascule sur le verrouillage typographique — jamais d'image cassée.
-- **Les inscriptions** sont ajoutées à `.data/liste-diffusion.csv`, hors du
-  dépôt. C'est suffisant sur une machine à disque persistant, mais **pas sur
-  Vercel ni Netlify**, où le disque est jetable : il faut y remplacer le corps
-  d'`enregistrer` dans `src/app/actions.ts` par un appel au service d'emailing.
-  Le reste du fichier n'a pas à changer.
+- **Les inscriptions** sont envoyées au CMS, en `POST` sur
+  `https://cms.communautesenegalaise.com/items/yombal_register`, corps
+  `{"email": "…"}`. L'appel porte `Authorization: Bearer $APP_TOKEN` ; sans ce
+  jeton l'action échoue et le dit dans les journaux, où le jeton n'apparaît
+  jamais. Il lui faut la **création** sur la collection, plus la **lecture** d'au
+  moins `id` : Directus relit la ligne qu'il vient d'écrire pour la renvoyer, et
+  un jeton en écriture seule verrait sa réponse refusée alors que
+  l'enregistrement, lui, a bien eu lieu.
 
-Le formulaire refuse les adresses mal formées, ignore les doublons sans casse et
-porte un champ leurre (`site`) auquel les robots répondent — leur envoi reçoit
-une confirmation mais n'est pas enregistré.
+Le formulaire refuse les adresses mal formées et porte un champ leurre (`site`)
+auquel les robots répondent — leur envoi reçoit une confirmation mais n'est pas
+transmis.
+
+Une inscription neuve déclenche un **courriel de confirmation** (`src/lib/courriel.ts`,
+envoyé par Resend) : il accuse réception et annonce le plan d'action. Ni le robot
+ni une adresse déjà connue n'en reçoivent.
+
+L'envoi est **secondaire à l'inscription** : `confirmerInscription` ne lève
+jamais. Quand on y arrive, l'adresse est déjà au CMS ; un courriel qui ne part
+pas est une ligne dans les journaux, pas une erreur affichée à quelqu'un dont
+l'inscription a bien été prise. Il est en revanche **attendu** et non lâché en
+arrière-plan : l'hébergement fige la fonction dès la réponse rendue, une promesse
+encore en vol y serait tuée.
+
+Les doublons sont laissés au CMS : l'action ne relit pas la collection avant
+d'écrire (le jeton n'a pas ce droit, et la vérification serait de toute façon
+sujette à concurrence). C'est le code `RECORD_NOT_UNIQUE` de Directus qui
+déclenche le message « déjà inscrite ». **Il suppose une contrainte d'unicité sur
+la colonne `email`** : si elle manque côté CMS, le doublon est accepté sans
+erreur et le visiteur reçoit une confirmation ordinaire.
 
 Le décompte n'est jamais calculé côté serveur : lui et le navigateur ne liraient
 pas la même seconde et React signalerait une divergence d'hydratation. Les blocs
