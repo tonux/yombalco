@@ -139,11 +139,111 @@ button {
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Animations de la page d'attente (préfixe `jp-`).
+
+   Elles sont déclarées ici et non en ligne : une règle `@keyframes` n'a pas
+   d'équivalent dans l'attribut `style`. Le découpage est celui de la maquette —
+   d'abord la structure (le ruban se déploie), puis la marque (elle entre, puis
+   respire), puis les blocs de contenu qui montent l'un après l'autre.
+   --------------------------------------------------------------------------- */
+
+/* Le ruban se déploie depuis la gauche, comme un drapeau qu'on déroule. */
+@keyframes jp-barre {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* La marque arrive en dépassant légèrement sa taille finale. */
+@keyframes jp-entree {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(18px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.03) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Puis elle respire : l'écart est volontairement infime (1,8 %). */
+@keyframes jp-respire {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.018);
+  }
+}
+
+/* Le halo jaune derrière la marque, qui pulse au même rythme. */
+@keyframes jp-halo {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.06);
+  }
+}
+
+/* Le reflet qui balaie la marque, en biais. */
+@keyframes jp-balayage {
+  from {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+/* Montée discrète, utilisée en cascade sur les blocs de contenu. */
+@keyframes jp-monte {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Le point rouge de la pastille de statut : un battement, pas un clignotement. */
+@keyframes jp-battement {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+/* On écrase la durée plutôt que de couper l'animation : les entrées sont en
+   `both`, elles se figent donc sur leur dernière image — coupée, elles
+   reviendraient à l'état de départ, c'est-à-dire invisibles. Le compteur
+   d'itérations est ramené à 1 pour que les boucles infinies (respiration,
+   halo, balayage) s'arrêtent au lieu de tourner à vide. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
 }

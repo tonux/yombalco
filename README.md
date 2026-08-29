@@ -14,6 +14,60 @@ npm run dev
 
 Puis ouvrir http://localhost:3000
 
+## Page d'attente
+
+Tant que la plateforme n'est pas ouverte, la racine affiche une page d'attente :
+le logo animé, le décompte jusqu'à l'ouverture, un formulaire d'inscription à la
+liste de diffusion, et l'appel de septembre cité depuis la publication d'origine
+de Momar Assane.
+
+Elle est commandée par une variable d'environnement (voir `.env.example`) :
+
+```bash
+COMING_SOON=true   # la racine affiche la page d'attente
+COMING_SOON=false  # la racine affiche le prototype
+```
+
+La date visée par le décompte se règle de la même façon, sans toucher au code —
+elle est lue à chaque requête, comme le drapeau :
+
+```bash
+DATE_LANCEMENT=2026-10-01T08:00:00+00:00   # valeur par défaut si absente
+```
+
+Le drapeau est lu à **chaque requête** (`export const dynamic = "force-dynamic"`
+dans `src/app/page.tsx`) et non figé à la compilation : le basculer puis
+redémarrer suffit, sans reconstruire.
+
+Le prototype reste joignable sur **`/poc`** quel que soit le drapeau — l'équipe
+peut le montrer sans rouvrir le site. Cette route est en `noindex`.
+
+Deux points à connaître avant la mise en ligne :
+
+- **Le logo** est lu dans `public/assets/images/image.png`. Le fichier n'ayant
+  pas de couche alpha, la page d'attente est blanche : l'image s'y pose sans
+  tuile ni contour. S'il disparaît, `page.tsx` s'en aperçoit avant le rendu et
+  bascule sur le verrouillage typographique — jamais d'image cassée.
+- **Les inscriptions** sont ajoutées à `.data/liste-diffusion.csv`, hors du
+  dépôt. C'est suffisant sur une machine à disque persistant, mais **pas sur
+  Vercel ni Netlify**, où le disque est jetable : il faut y remplacer le corps
+  d'`enregistrer` dans `src/app/actions.ts` par un appel au service d'emailing.
+  Le reste du fichier n'a pas à changer.
+
+Le formulaire refuse les adresses mal formées, ignore les doublons sans casse et
+porte un champ leurre (`site`) auquel les robots répondent — leur envoi reçoit
+une confirmation mais n'est pas enregistré.
+
+Le décompte n'est jamais calculé côté serveur : lui et le navigateur ne liraient
+pas la même seconde et React signalerait une divergence d'hydratation. Les blocs
+affichent un tiret jusqu'au premier rendu client.
+
+Les animations de la page (préfixe `jp-`) sont déclarées dans `globals.css` — une
+règle `@keyframes` n'a pas d'équivalent dans l'attribut `style`. Sous
+`prefers-reduced-motion`, la charte ramène leur durée à 0,001 ms et leur compteur
+d'itérations à 1 : les entrées se figent sur leur dernière image au lieu de
+disparaître, et les boucles s'arrêtent au lieu de tourner à vide.
+
 ## Les sept écrans
 
 Une seule page, sept vues, un état partagé — comme dans la maquette.
@@ -36,7 +90,13 @@ chiffres de la campagne.
 
 ```
 src/
-  app/                     layout, styles globaux, page unique
+  app/
+    page.tsx               l'aiguillage : page d'attente ou prototype
+    poc/page.tsx           le prototype, toujours joignable
+    actions.ts             inscription à la liste de diffusion (« use server »)
+    layout.tsx             layout et styles globaux
+  lib/inscription.ts       le vocabulaire partagé du formulaire
+  components/bientot/      la page d'attente
   components/poc/
     shell.tsx              bandeau, ruban, en-tête, onglets, pied de page
     views/                 les sept vues
@@ -79,6 +139,12 @@ marque : le verrouillage complet `#30JoursPourLeJustePrix` — casse chameau,
 jamais coupé, chaque mot dans sa couleur, cerné de noir, ce contour étant ce
 qui rend le jaune lisible sur blanc —, sa variante blanche pour les fonds
 sombres, et le sigle court `30JPLJP`.
+
+Le découpage en couleurs suit le **logo gravé** (`#30` vert, `Jours` jaune,
+`PourLe` noir, `Juste` vert, `Prix` rouge) et non le rendu du document de
+charte, qui teinte `#30Jours` en vert et `Pour` en jaune. Les deux se
+contredisent ; c'est la marque déposée dans `public/` qui tranche. Si la charte
+doit primer, une seule liste est à corriger, `MOTS` en tête de `logo.tsx`.
 
 Le contour noir des boutons est appliqué par une règle unique dans
 `globals.css`, la maquette portant ses styles en ligne. Elle exclut les lignes

@@ -18,6 +18,11 @@ const LOGO = "/assets/images/image.png";
 const logoDisponible = () =>
   existsSync(path.join(process.cwd(), "public", LOGO));
 
+/* Cible du décompte. Repoussée par variable d'environnement plutôt que par
+   modification du code : la date d'ouverture bouge, la page non. */
+const LANCEMENT_PAR_DEFAUT = "2026-10-01T08:00:00+00:00";
+const dateLancement = () => process.env.DATE_LANCEMENT || LANCEMENT_PAR_DEFAUT;
+
 export function generateMetadata(): Metadata {
   return enConstruction()
     ? {
@@ -30,5 +35,10 @@ export function generateMetadata(): Metadata {
 
 export default function Page() {
   if (!enConstruction()) return <PocSamaPanier />;
-  return <Bientot logo={logoDisponible() ? LOGO : null} />;
+  return (
+    <Bientot
+      logo={logoDisponible() ? LOGO : null}
+      dateLancement={dateLancement()}
+    />
+  );
 }

@@ -4,7 +4,8 @@ import { useActionState } from "react";
 import { inscrire } from "@/app/actions";
 import { ETAT_INITIAL } from "@/lib/inscription";
 import { s, sx } from "@/lib/poc/style";
-import { Ruban, Sigle, Verrouillage } from "@/components/poc/logo";
+import { Verrouillage } from "@/components/poc/logo";
+import { CompteARebours } from "@/components/bientot/compte-a-rebours";
 
 /** Publication d'origine, citée telle quelle. */
 const SOURCE = {
@@ -18,14 +19,16 @@ const APPEL = [
   "Le plan d'action complet sera communiqué demain.",
   "Il combinera une tournée médiatique, une campagne digitale, des actions sur le terrain et un boycott citoyen ciblé.",
   "Pendant 30 jours, nous allons signaler, comparer, documenter et agir ensemble pour défendre notre pouvoir d'achat.",
-  "RT",
+  
 ];
 
-const PASTILLE =
-  "display:inline-flex; align-items:center; border:var(--trait) solid var(--noir);" +
-  " border-radius:var(--r-pastille); padding:7px 12px;" +
-  " font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:13px;" +
-  " font-weight:800; letter-spacing:.02em; text-transform:uppercase;";
+/**
+ * La cascade d'entrée. Chaque bloc part 200 ms après le précédent : assez pour
+ * que l'œil suive l'ordre de lecture, assez court pour que la page soit posée
+ * avant qu'on ait le temps de la trouver lente.
+ */
+const monte = (retard: string) =>
+  `animation:jp-monte .8s cubic-bezier(.16,1,.3,1) ${retard} both;`;
 
 const CARTE =
   "background:var(--carte); border:var(--trait-fin) solid var(--bordure);" +
@@ -39,183 +42,221 @@ const TON = {
   erreur: { bg: "var(--rouge-clair)", bord: "var(--rouge-bordure)", txt: "var(--rouge-fonce)" },
 } as const;
 
-/** Le PNG de la marque prime ; tant qu'il n'est pas déposé dans `public/`,
-    le verrouillage typographique tient le rôle. La page appelante décide,
-    parce qu'elle seule peut vérifier le fichier avant le rendu. */
-function Logo({ src }: { src: string | null }) {
-  if (!src) return <Verrouillage taille="clamp(21px,4.6vw,38px)" trait="2.5px" />;
-  // Le fichier n'a pas de couche alpha : posé tel quel sur le fond gris, il
-  // laisserait un carré blanc. On l'assume en tuile blanche cernée de noir,
-  // ce que la charte demande déjà des éléments porteurs. Le carré source porte
-  // de larges marges vides : un cadre un peu moins haut que large les rogne
-  // (`cover`, décalé vers le bas) pour que la marque remplisse la tuile.
+/**
+ * La marque, posée à la taille où elle porte la page.
+ *
+ * Trois mouvements se superposent, du plus lent au plus rapide : un halo jaune
+ * qui pulse derrière, la marque qui respire, et un reflet qui la balaie. Le
+ * halo et la respiration ne démarrent qu'après l'entrée (1,2 s) pour ne pas se
+ * mélanger avec elle.
+ *
+ * Le PNG de la marque prime ; tant qu'il n'est pas déposé dans `public/`, le
+ * verrouillage typographique tient le rôle. La page appelante décide, parce
+ * qu'elle seule peut vérifier le fichier avant le rendu.
+ */
+function Marque({ src }: { src: string | null }) {
+  if (!src) {
+    return (
+      <div style={s("animation:jp-entree 1s cubic-bezier(.16,1,.3,1) .15s both;")}>
+        <Verrouillage taille="clamp(21px,4.6vw,38px)" trait="2.5px" />
+      </div>
+    );
+  }
+
   return (
-    <span style={s("display:inline-block; width:clamp(196px,38vw,278px); aspect-ratio:1.2/1; background:#fff; border:var(--trait) solid var(--noir); border-radius:var(--r-carte); overflow:hidden; line-height:0;")}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={src}
-        alt="#30JoursPourLeJustePrix"
-        width={1254}
-        height={1254}
-        style={s("display:block; width:100%; height:100%; object-fit:cover; object-position:50% 62%;")}
+    <div style={s("position:relative; width:min(560px,86vw); animation:jp-entree 1s cubic-bezier(.16,1,.3,1) .15s both;")}>
+      {/* Halo : un disque jaune flouté, rentré dans les marges de l'image.
+          L'opacité de repos vaut celle du premier plan de l'animation — sans
+          elle, une boucle coupée (mouvement réduit) le laisserait à pleine
+          intensité au lieu de son état le plus discret. */}
+      <div
+        aria-hidden="true"
+        style={s("position:absolute; inset:6% 8%; border-radius:50%; background:radial-gradient(closest-side, rgba(248,192,0,.30), rgba(248,192,0,0) 70%); filter:blur(18px); opacity:.35; animation:jp-halo 5.5s ease-in-out 1.2s infinite;")}
       />
-    </span>
+
+      <div style={s("position:relative; animation:jp-respire 6s ease-in-out 1.2s infinite;")}>
+        {/* Le fichier n'a pas de couche alpha : la page d'attente est blanche,
+            l'image s'y pose donc sans tuile ni contour, comme dans la maquette. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt="#30JoursPourLeJustePrix"
+          width={1254}
+          height={1254}
+          style={s("display:block; width:100%; height:auto;")}
+        />
+
+        {/* Reflet. `screen` ne fait qu'éclaircir : il glisse sur les aplats
+            colorés sans les délaver, et disparaît sur le blanc autour. */}
+        <div
+          aria-hidden="true"
+          style={s("position:absolute; inset:0; overflow:hidden; pointer-events:none; mix-blend-mode:screen;")}
+        >
+          {/* La position de repos est celle du début de la course, hors cadre :
+              animation coupée, le reflet reste dehors au lieu de se figer en
+              bande blanche sur la marque. */}
+          <div style={s("position:absolute; top:-30%; left:0; width:26%; height:160%; background:linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.85) 50%, rgba(255,255,255,0) 100%); transform:translateX(-140%) skewX(-18deg); animation:jp-balayage 3.4s cubic-bezier(.5,0,.3,1) 1.6s infinite;")} />
+        </div>
+      </div>
+    </div>
   );
 }
 
-export function Bientot({ logo = null }: { logo?: string | null }) {
+export function Bientot({
+  logo = null,
+  dateLancement,
+}: {
+  logo?: string | null;
+  /** Date ISO de l'ouverture, celle que vise le décompte. */
+  dateLancement: string;
+}) {
   const [etat, action, enCours] = useActionState(inscrire, ETAT_INITIAL);
   const ton = etat.statut === "vide" ? null : TON[etat.statut];
 
   return (
     <div
       className="charte"
-      style={s("min-height:100vh; display:flex; flex-direction:column; background:var(--fond); color:var(--texte); font-family:var(--font-corps),Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased;")}
+      style={s("min-height:100vh; display:flex; flex-direction:column; background:var(--carte); color:var(--texte); font-family:var(--font-corps),Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased;")}
     >
-      <Ruban hauteur="8px" />
+      {/* Le ruban se déroule depuis la gauche : c'est le premier mouvement de
+          la page, et il annonce le drapeau avant tout le reste. */}
+      <div style={s("height:8px; background:var(--ruban); transform-origin:left; animation:jp-barre 1.1s cubic-bezier(.2,.8,.2,1) both;")} />
 
-      <main style={s("flex:1; width:100%; max-width:760px; margin:0 auto; padding:44px 20px 64px;")}>
-        <div style={s("animation:spIn .3s ease both;")}>
-          <Logo src={logo} />
+      <main style={s("flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:34px; padding:56px 28px 40px; text-align:center;")}>
+        <Marque src={logo} />
 
-          <div style={s("display:flex; gap:10px; flex-wrap:wrap; margin-top:26px;")}>
-            <span style={s(PASTILLE + " background:var(--jaune); color:var(--noir);")}>
-              Septembre
-            </span>
-            <span style={s(PASTILLE + " background:var(--carte); color:var(--noir);")}>
-              Plateforme en construction
-            </span>
-          </div>
+        <div style={s(monte(".75s") + " display:flex; flex-direction:column; align-items:center; gap:16px; max-width:640px;")}>
+          <span style={s("display:inline-flex; align-items:center; gap:9px; border:var(--trait) solid var(--noir); border-radius:999px; padding:9px 17px; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:12.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; background:var(--jaune); color:var(--noir);")}>
+            <span
+              aria-hidden="true"
+              style={s("width:8px; height:8px; border-radius:999px; background:var(--rouge); display:block; animation:jp-battement 2.4s ease-in-out 1.6s infinite;")}
+            />
+            Plateforme en construction
+          </span>
 
-          <h1 style={s("margin:22px 0 10px; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:clamp(28px,5.4vw,44px); font-weight:800; letter-spacing:-.035em; line-height:1.1; text-wrap:pretty;")}>
+          <h1 style={s("margin:0; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:clamp(30px,5.2vw,50px); font-weight:800; letter-spacing:-.035em; line-height:1.05; color:var(--noir); text-wrap:pretty;")}>
             Trente jours pour ne plus subir la vie chère en silence
           </h1>
-          <p style={s("margin:0; font-size:17px; line-height:1.6; color:var(--texte-3); max-width:620px; text-wrap:pretty;")}>
+          <p style={s("margin:0; font-size:clamp(15px,2vw,18px); line-height:1.6; color:var(--texte-3); text-wrap:pretty;")}>
             La plateforme citoyenne — observatoire des prix, vote, campagne
-            ciblée et bilan public — est en cours de construction. Laisse ton
-            adresse pour recevoir le plan d&apos;action et l&apos;ouverture.
-          </p>
-
-          {/* L'appel, cité tel qu'il a été publié. */}
-          <figure style={s(CARTE + " margin:30px 0 0; padding:26px 28px;")}>
-            <blockquote style={s("margin:0; display:flex; flex-direction:column; gap:14px;")}>
-              {APPEL.map((paragraphe) => (
-                <p
-                  key={paragraphe}
-                  style={sx("margin:0; line-height:1.6; text-wrap:pretty;", {
-                    fontSize: paragraphe === "RT" ? "15px" : "16.5px",
-                    fontWeight: paragraphe === "RT" ? 700 : 400,
-                    color: paragraphe === "RT" ? "var(--tertiaire)" : "var(--texte-2)",
-                  })}
-                >
-                  {paragraphe}
-                </p>
-              ))}
-            </blockquote>
-            <figcaption style={s("margin-top:20px; padding-top:16px; border-top:1px solid var(--bordure-claire); font-size:13.5px; color:var(--tertiaire);")}>
-              Publié par{" "}
-              <a
-                href={SOURCE.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={s("font-weight:700; color:var(--vert);")}
-              >
-                {SOURCE.auteur}
-              </a>{" "}
-              sur X ·{" "}
-              <a
-                href={SOURCE.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={s("color:var(--tertiaire); text-decoration:underline;")}
-              >
-                voir la publication d&apos;origine
-              </a>
-            </figcaption>
-          </figure>
-
-          {/* Liste de diffusion */}
-          <div style={s(CARTE + " margin-top:18px; padding:26px 28px;")}>
-            <h2 style={s("margin:0 0 6px; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:20px; font-weight:800; letter-spacing:-.02em;")}>
-              Être prévenu de l&apos;ouverture
-            </h2>
-            <p style={s("margin:0 0 18px; font-size:14.5px; line-height:1.55; color:var(--texte-3);")}>
-              Une adresse, rien d&apos;autre. Elle ne sert qu&apos;à annoncer le
-              plan d&apos;action et l&apos;ouverture de la plateforme, et
-              n&apos;est transmise à personne.
-            </p>
-
-            <form
-              action={action}
-              style={s("display:flex; gap:10px; flex-wrap:wrap; align-items:flex-start;")}
-            >
-              {/* Leurre à robots : invisible et hors du parcours au clavier. */}
-              <input
-                type="text"
-                name="site"
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-                style={s("position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;")}
-              />
-              <label htmlFor="email" style={s("position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;")}>
-                Adresse e-mail
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-                placeholder="ton@adresse.sn"
-                aria-describedby={etat.statut === "vide" ? undefined : "retour-inscription"}
-                style={s("flex:1 1 240px; min-height:52px; padding:0 16px; font-size:16px; font-family:inherit; border:var(--trait) solid var(--desactive-fond); border-radius:var(--r-bouton); background:var(--champ-fond); color:var(--texte); outline:none;")}
-              />
-              <button
-                type="submit"
-                disabled={enCours}
-                style={sx("min-height:54px; padding:0 22px; border-radius:var(--r-bouton); font-size:16px; font-weight:700; cursor:pointer;", {
-                  background: enCours ? "var(--bordure-claire)" : "var(--vert)",
-                  color: enCours ? "var(--desactive-texte)" : "#fff",
-                  cursor: enCours ? "wait" : "pointer",
-                })}
-              >
-                {enCours ? "Envoi…" : "Me prévenir"}
-              </button>
-            </form>
-
-            {ton && (
-              <p
-                id="retour-inscription"
-                role="status"
-                style={sx("margin:14px 0 0; padding:12px 15px; border-radius:var(--r-bloc); font-size:14.5px; line-height:1.5;", {
-                  background: ton.bg,
-                  border: `var(--trait-fin) solid ${ton.bord}`,
-                  color: ton.txt,
-                })}
-              >
-                {etat.message}
-              </p>
-            )}
-          </div>
-
-          <p style={s("margin:22px 0 0; font-size:13px; line-height:1.55; color:var(--tertiaire);")}>
-            La campagne ne cible qu&apos;un produit à la fois, sur des relevés
-            vérifiés, avec des alternatives publiées : l&apos;action ne repose
-            pas sur la privation.
+            ciblée et bilan public — ouvre bientôt. Laisse ton adresse pour
+            recevoir le plan d&apos;action et l&apos;ouverture.
           </p>
         </div>
+
+        <div style={s(monte(".95s"))}>
+          <CompteARebours date={dateLancement} />
+        </div>
+
+        <div style={s(monte("1.1s") + " width:100%; max-width:520px; display:flex; flex-direction:column; gap:10px;")}>
+          <form
+            action={action}
+            /* `justify-content` ne sert que sur écran étroit, quand le bouton
+               passe à la ligne : il se centre sous le champ au lieu de se
+               coller à gauche. */
+            style={s("display:flex; gap:10px; flex-wrap:wrap; justify-content:center;")}
+          >
+            {/* Leurre à robots : invisible et hors du parcours au clavier. */}
+            <input
+              type="text"
+              name="site"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={s("position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;")}
+            />
+            <label htmlFor="email" style={s("position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;")}>
+              Adresse e-mail
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="ton@adresse.sn"
+              aria-describedby={etat.statut === "vide" ? undefined : "retour-inscription"}
+              style={s("flex:1; min-width:220px; min-height:54px; padding:0 16px; font-size:16px; font-family:inherit; border:var(--trait) solid var(--desactive-fond); border-radius:var(--r-bouton); background:var(--champ-fond); color:var(--texte); outline:none;")}
+            />
+            <button
+              type="submit"
+              disabled={enCours}
+              style={sx("min-height:54px; padding:0 24px; border-radius:var(--r-bouton); font-size:16px; font-weight:700;", {
+                background: enCours ? "var(--bordure-claire)" : "var(--vert)",
+                color: enCours ? "var(--desactive-texte)" : "#fff",
+                cursor: enCours ? "wait" : "pointer",
+              })}
+            >
+              {enCours ? "Envoi…" : "Me prévenir"}
+            </button>
+          </form>
+
+          {/* La hauteur est réservée même sans message : le retour d'envoi ne
+              doit pas faire sauter la page sous le curseur. */}
+          <p
+            id="retour-inscription"
+            role="status"
+            style={sx("margin:0; min-height:20px; font-size:13.5px; line-height:1.5; text-align:left;", {
+              color: ton ? ton.txt : "transparent",
+            })}
+          >
+            {etat.message}
+          </p>
+        </div>
+
+        <p style={s(monte("1.25s") + " margin:0; max-width:560px; font-size:13px; line-height:1.55; color:var(--tertiaire);")}>
+          La campagne ne cible qu&apos;un produit à la fois, sur des relevés
+          vérifiés, avec des alternatives publiées : l&apos;action ne repose pas
+          sur la privation.
+        </p>
       </main>
 
-      <footer style={s("background:var(--noir); color:rgba(255,255,255,.6);")}>
-        <Ruban hauteur="6px" />
-        <div style={s("max-width:760px; margin:0 auto; padding:26px 20px; display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap; font-size:13px;")}>
-          <span style={s("display:flex; align-items:center; gap:12px; flex-wrap:wrap;")}>
-            <Sigle sombre />
-            <span>Yombal — plateforme citoyenne de suivi des prix</span>
-          </span>
-          <span>Sénégal · #30JoursPourLeJustePrix</span>
-        </div>
+      {/* L'appel, cité tel qu'il a été publié. Il vit sous la hauteur d'écran :
+          la maquette tient en un plein écran, le texte source ne doit pas le
+          rompre, mais il n'a pas à disparaître pour autant. */}
+      <section style={s("width:100%; max-width:680px; margin:0 auto; padding:0 28px 56px;")}>
+        <figure style={s(CARTE + " margin:0; padding:26px 28px; animation:jp-monte .8s cubic-bezier(.16,1,.3,1) 1.4s both;")}>
+          <blockquote style={s("margin:0; display:flex; flex-direction:column; gap:14px;")}>
+            {APPEL.map((paragraphe) => (
+              <p
+                key={paragraphe}
+                style={sx("margin:0; line-height:1.6; text-wrap:pretty;", {
+                  fontSize: paragraphe === "RT" ? "15px" : "16.5px",
+                  fontWeight: paragraphe === "RT" ? 700 : 400,
+                  color: paragraphe === "RT" ? "var(--tertiaire)" : "var(--texte-2)",
+                })}
+              >
+                {paragraphe}
+              </p>
+            ))}
+          </blockquote>
+          <figcaption style={s("margin-top:20px; padding-top:16px; border-top:1px solid var(--bordure-claire); font-size:13.5px; color:var(--tertiaire);")}>
+            Publié par{" "}
+            <a
+              href={SOURCE.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={s("font-weight:700; color:var(--vert);")}
+            >
+              {SOURCE.auteur}
+            </a>{" "}
+            sur X ·{" "}
+            <a
+              href={SOURCE.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={s("color:var(--tertiaire); text-decoration:underline;")}
+            >
+              voir la publication d&apos;origine
+            </a>
+          </figcaption>
+        </figure>
+      </section>
+
+      <footer style={s("border-top:1px solid var(--bordure); padding:20px 28px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap; font-size:13px; color:var(--tertiaire);")}>
+        <span>30JPLJP · une campagne citoyenne</span>
+        <span style={s("color:var(--desactive-fond);")}>·</span>
+        <span>Sénégal — plateforme citoyenne de suivi des prix</span>
       </footer>
     </div>
   );
