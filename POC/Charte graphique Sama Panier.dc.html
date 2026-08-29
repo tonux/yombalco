@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Figtree:ital,wght@0,300..900;1,400&display=swap" rel="stylesheet">
+<style>
+  html, body { margin:0; padding:0; background:#FBF6EC; }
+  * { box-sizing:border-box; }
+  a { color:#0B7A4B; text-decoration:none; }
+  a:hover { color:#16223D; text-decoration:underline; }
+  button { font-family:inherit; }
+</style>
+</helmet>
+<div style="background:#FBF6EC; color:#16223D; font-family:Figtree,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased;">
+
+  <!-- COUVERTURE -->
+  <section style="background:#16223D; color:#FBF6EC; padding:0 0 64px;">
+    <div style="height:12px; background-image:repeating-linear-gradient(90deg, #0B7A4B 0 44px, #F2B233 44px 66px, #C6402A 66px 80px, #9C2F52 80px 96px);"></div>
+    <div style="max-width:1180px; margin:0 auto; padding:64px 40px 0;">
+      <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:12px; background:#FBF6EC; color:#16223D; border-radius:14px; padding:12px 18px;">
+          <span style="width:26px; height:26px; border-radius:8px; background:#0B7A4B; display:block; position:relative;">
+            <span style="position:absolute; inset:7px 7px auto auto; width:10px; height:10px; border-radius:3px; background:#F2B233; display:block;"></span>
+          </span>
+          <span style="font-family:'Bricolage Grotesque',sans-serif; font-size:23px; font-weight:800; letter-spacing:-.03em;">{{ marque }}</span>
+        </div>
+        <span style="font-size:13px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:rgba(251,246,236,.55);">Charte graphique · v1 · août 2026</span>
+      </div>
+      <h1 style="margin:52px 0 0; font-family:'Bricolage Grotesque',sans-serif; font-size:76px; font-weight:800; letter-spacing:-.04em; line-height:.98; max-width:900px; text-wrap:pretty;">Un outil citoyen qu'on ouvre au marché, pas un tableau de bord d'analyste.</h1>
+      <p style="margin:30px 0 0; font-size:21px; line-height:1.5; max-width:720px; color:rgba(251,246,236,.8); text-wrap:pretty;">Registre grand public : chiffres très lisibles, langage direct, une seule action évidente par écran. Palette tirée des matières sénégalaises — vert téranga, or du mil, latérite, indigo, bissap.</p>
+      <div style="display:flex; gap:12px; margin-top:38px; flex-wrap:wrap;">
+        <sc-for list="{{ principes }}" as="p" hint-placeholder-count="4">
+          <span style="border:1px solid rgba(251,246,236,.22); border-radius:999px; padding:11px 18px; font-size:14.5px; font-weight:600; color:rgba(251,246,236,.9);">{{ p }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <div style="max-width:1180px; margin:0 auto; padding:0 40px 100px;">
+
+    <!-- PALETTE -->
+    <section style="padding:72px 0 0;">
+      <div style="font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#9A8F7A;">01 · Couleurs</div>
+      <h2 style="margin:14px 0 8px; font-family:'Bricolage Grotesque',sans-serif; font-size:42px; font-weight:700; letter-spacing:-.03em;">Cinq matières, une neutre</h2>
+      <p style="margin:0 0 32px; font-size:17px; line-height:1.55; color:#6E6555; max-width:680px;">Le vert porte l'action et le résultat positif. L'or signale l'attention. La latérite signale l'écart. L'indigo structure. Le bissap est réservé à la campagne active.</p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px;">
+        <sc-for list="{{ palette }}" as="c" hint-placeholder-count="6">
+          <div style="border:1px solid #E8DFCC; border-radius:18px; overflow:hidden; background:#fff;">
+            <div style="height:120px; background:{{ c.hex }};"></div>
+            <div style="padding:16px 18px 18px;">
+              <div style="font-family:'Bricolage Grotesque',sans-serif; font-size:18px; font-weight:700; letter-spacing:-.02em;">{{ c.nom }}</div>
+              <div style="margin-top:4px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; color:#9A8F7A;">{{ c.hex }}</div>
+              <div style="margin-top:10px; font-size:13.5px; line-height:1.45; color:#6E6555;">{{ c.usage }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:14px;">
+        <div style="border:1px solid #E8DFCC; border-radius:18px; background:#fff; padding:20px 22px;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#9A8F7A;">Neutres</div>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <sc-for list="{{ neutres }}" as="n" hint-placeholder-count="5">
+              <div style="flex:1;">
+                <div style="height:54px; border-radius:10px; background:{{ n.hex }}; border:1px solid #E8DFCC;"></div>
+                <div style="margin-top:7px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; color:#9A8F7A;">{{ n.hex }}</div>
+                <div style="font-size:11.5px; color:#6E6555;">{{ n.nom }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="border:1px solid #E8DFCC; border-radius:18px; background:#fff; padding:20px 22px;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#9A8F7A;">Code couleur des prix</div>
+          <div style="display:flex; flex-direction:column; gap:11px; margin-top:14px;">
+            <sc-for list="{{ semantique }}" as="s" hint-placeholder-count="4">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span style="flex:0 0 14px; height:14px; border-radius:4px; background:{{ s.hex }}; display:block;"></span>
+                <span style="flex:1; font-size:14px; line-height:1.35;">{{ s.txt }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="margin-top:14px; padding-top:13px; border-top:1px solid #F0E9D8; font-size:12.5px; color:#9A8F7A; line-height:1.5;">Ces quatre couleurs ne servent qu'à qualifier un prix. Elles ne sont jamais utilisées pour décorer.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TYPOGRAPHIE -->
+    <section style="padding:72px 0 0;">
+      <div style="font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#9A8F7A;">02 · Typographie</div>
+      <h2 style="margin:14px 0 8px; font-family:'Bricolage Grotesque',sans-serif; font-size:42px; font-weight:700; letter-spacing:-.03em;">Bricolage Grotesque + Figtree</h2>
+      <p style="margin:0 0 32px; font-size:17px; line-height:1.55; color:#6E6555; max-width:680px;">Bricolage Grotesque pour les titres et les grands chiffres : une voix, pas une police système. Figtree pour tout le reste, chiffres tabulaires activés partout où des valeurs s'alignent.</p>
+
+      <div style="border:1px solid #E8DFCC; border-radius:18px; background:#fff; overflow:hidden;">
+        <sc-for list="{{ echelle }}" as="t" hint-placeholder-count="7">
+          <div style="display:flex; gap:26px; align-items:baseline; padding:20px 26px; border-bottom:1px solid #F0E9D8;">
+            <span style="flex:0 0 168px;">
+              <span style="display:block; font-size:13px; font-weight:700;">{{ t.nom }}</span>
+              <span style="display:block; margin-top:3px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#9A8F7A;">{{ t.specs }}</span>
+            </span>
+            <span style="flex:1; font-family:{{ t.font }}; font-size:{{ t.size }}; font-weight:{{ t.weight }}; letter-spacing:{{ t.ls }}; line-height:1.15; color:#16223D; text-transform:{{ t.tt }};">{{ t.exemple }}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin-top:14px;">
+        <div style="border:1px solid #E8DFCC; border-radius:18px; background:#fff; padding:22px 24px;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#9A8F7A;">Le chiffre est l'illustration</div>
+          <div style="margin-top:16px; font-family:'Bricolage Grotesque',sans-serif; font-size:64px; font-weight:800; letter-spacing:-.045em; line-height:.95; color:#C6402A; font-variant-numeric:tabular-nums;">2 330 F</div>
+          <div style="margin-top:8px; font-size:15px; color:#6E6555; line-height:1.45;">Prix médian observé, 25 relevés vérifiés</div>
+          <div style="margin-top:18px; padding-top:16px; border-top:1px solid #F0E9D8; font-size:13.5px; color:#6E6555; line-height:1.55;">Un écran porte un chiffre dominant, jamais trois. Le reste descend à l'échelle Corps ou Petit.</div>
+        </div>
+        <div style="border:1px solid #E8DFCC; border-radius:18px; background:#fff; padding:22px 24px;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#9A8F7A;">Règles de rédaction</div>
+          <div style="display:flex; flex-direction:column; gap:12px; margin-top:15px;">
+            <sc-for list="{{ redaction }}" as="r" hint-placeholder-count="5">
+              <div style="display:flex; gap:11px;">
+                <span style="flex:0 0 16px; color:#0B7A4B; font-weight:800; line-height:1.45;">·</span>
+                <span style="flex:1; font-size:14.5px; line-height:1.5; color:#4A4436;">{{ r }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOTIF -->
+    <section style="padding:72px 0 0;">
+      <div style="font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#9A8F7A;">03 · Motif et surfaces</div>
+      <h2 style="margin:14px 0 8px; font-family:'Bricolage Grotesque',sans-serif; font-size:42px; font-weight:700; letter-spacing:-.03em;">Une bande tissée, en signature</h2>
+      <p style="margin:0 0 32px; font-size:17px; line-height:1.55; color:#6E6555; max-width:680px;">Bandes de couleur pleine, largeurs inégales, référence au tissage manjak. Toujours en lisière — haut de page, pied de carte, séparateur — jamais en fond derrière du texte.</p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px;">
+        <sc-for list="{{ motifs }}" as="m" hint-placeholder-count="3">
+          <div style="border:1px solid #E8DFCC; border-radius:18px; background:#fff; overflow:hidden;">
+            <div style="height:{{ m.h }}; background-image:{{ m.bg }}; background-color:{{ m.bc }};"></div>
+            <div style="padding:18px 20px 20px;">
+              <div style="font-size:15px; font-weight:700;">{{ m.nom }}</div>
+              <div style="margin-top:6px; font-size:13.5px; line-height:1.5; color:#6E6555;">{{ m.usage }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:14px;">
+        <div style="border:1px solid #E8DFCC; border-radius:18px; background:#fff; padding:22px 24px;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#9A8F7A;">Rayons</div>
+          <div style="display:flex; gap:12px; margin-top:16px; align-items:flex-end;">
+            <sc-for list="{{ rayons }}" as="r" hint-placeholder-count="4">
+              <div style="flex:1; text-align:center;">
+                <div style="height:56px; background:#F2EDE0; border:1px solid #E8DFCC; border-radius:{{ r.v }};"></div>
+                <div style="margin-top:7px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#9A8F7A;">{{ r.v }}</div>
+                <div style="font-size:11.5px; color:#6E6555;">{{ r.nom }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="border:1px solid #E8DFCC; border-radius:18px; background:#fff; padding:22px 24px;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#9A8F7A;">Élévation</div>
+          <div style="display:flex; gap:14px; margin-top:16px;">
+            <sc-for list="{{ ombres }}" as="o" hint-placeholder-count="3">
+              <div style="flex:1;">
+                <div style="height:56px; background:#fff; border:1px solid #E8DFCC; border-radius:14px; box-shadow:{{ o.v }};"></div>
+                <div style="margin-top:9px; font-size:12px; font-weight:650;">{{ o.nom }}</div>
+                <div style="font-size:11.5px; color:#9A8F7A; line-height:1.4;">{{ o.usage }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="border:1px solid #E8DFCC; border-radius:18px; background:#fff; padding:22px 24px;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#9A8F7A;">Espacement</div>
+          <div style="display:flex; flex-direction:column; gap:9px; margin-top:16px;">
+            <sc-for list="{{ espacements }}" as="e" hint-placeholder-count="5">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span style="flex:0 0 46px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#9A8F7A;">{{ e.v }}</span>
+                <span style="height:10px; width:{{ e.v }}; background:#0B7A4B; border-radius:2px; display:block;"></span>
+                <span style="flex:1; font-size:12px; color:#6E6555;">{{ e.nom }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPOSANTS -->
+    <section style="padding:72px 0 0;">
+      <div style="font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#9A8F7A;">04 · Composants</div>
+      <h2 style="margin:14px 0 8px; font-family:'Bricolage Grotesque',sans-serif; font-size:42px; font-weight:700; letter-spacing:-.03em;">Grands, francs, une action par écran</h2>
+      <p style="margin:0 0 32px; font-size:17px; line-height:1.55; color:#6E6555; max-width:680px;">Hauteur minimale de 52 px pour toute cible tactile. Un seul bouton vert par écran : c'est l'action attendue.</p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px;">
+
+        <div style="border:1px solid #E8DFCC; border-radius:18px; background:#fff; padding:24px;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#9A8F7A;">Boutons</div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+            <button style="width:100%; min-height:54px; border:0; border-radius:12px; background:#0B7A4B; color:#fff; font-size:16.5px; font-weight:700; cursor:pointer;" style-hover="background:#095F3B">Je m'engage</button>
+            <button style="width:100%; min-height:54px; border:1.5px solid #16223D; border-radius:12px; background:transparent; color:#16223D; font-size:16.5px; font-weight:700; cursor:pointer;" style-hover="background:#16223D; color:#FBF6EC">Signaler un prix</button>
+            <button style="width:100%; min-height:54px; border:1px solid #E8DFCC; border-radius:12px; background:#F7F2E6; color:#6E6555; font-size:16.5px; font-weight:650; cursor:pointer;" style-hover="border-color:#CFC4AC">Voir la méthode</button>
+            <button disabled="{{ vrai }}" style="width:100%; min-height:54px; border:0; border-radius:12px; background:#DCD3C0; color:#8E856F; font-size:16.5px; font-weight:700; cursor:not-allowed;">Envoyer — photo manquante</button>
+          </div>
+          <div style="display:flex; gap:9px; margin-top:14px; flex-wrap:wrap;">
+            <button style="min-height:44px; padding:0 16px; border:1px solid #E8DFCC; border-radius:999px; background:#fff; color:#16223D; font-size:14px; font-weight:650; cursor:pointer;" style-hover="border-color:#0B7A4B; color:#0B7A4B">Dakar</button>
+            <button style="min-height:44px; padding:0 16px; border:1.5px solid #0B7A4B; border-radius:999px; background:#E7F3EC; color:#0B7A4B; font-size:14px; font-weight:700; cursor:pointer;">Thiès · détectée</button>
+            <button style="min-height:44px; padding:0 16px; border:1px solid #E8DFCC; border-radius:999px; background:#fff; color:#16223D; font-size:14px; font-weight:650; cursor:pointer;" style-hover="border-color:#0B7A4B; color:#0B7A4B">Kaolack</button>
+          </div>
+        </div>
+
+        <div style="border:1px solid #E8DFCC; border-radius:18px; background:#fff; padding:24px;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#9A8F7A;">Statuts</div>
+          <div style="display:flex; gap:9px; flex-wrap:wrap; margin-top:16px;">
+            <sc-for list="{{ statuts }}" as="s" hint-placeholder-count="5">
+              <span style="display:inline-flex; align-items:center; gap:7px; border:1px solid {{ s.border }}; background:{{ s.bg }}; color:{{ s.fg }}; border-radius:999px; padding:8px 14px; font-size:13.5px; font-weight:700;">
+                <span style="width:7px; height:7px; border-radius:999px; background:{{ s.fg }}; display:block;"></span>{{ s.label }}
+              </span>
+            </sc-for>
+          </div>
+          <div style="margin-top:22px; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#9A8F7A;">Champs</div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+            <input placeholder="Rechercher un produit…" style="width:100%; min-height:52px; padding:0 16px; font-size:16px; font-family:inherit; border:1.5px solid #E8DFCC; border-radius:12px; background:#FDFBF6; color:#16223D; outline:none;" style-focus="border-color:#0B7A4B; background:#fff" />
+            <div style="border:1.5px dashed #CFC4AC; border-radius:14px; background:#FDFBF6; padding:20px; text-align:center;">
+              <div style="font-size:14.5px; font-weight:700;">Ajouter la photo · obligatoire</div>
+              <div style="margin-top:5px; font-size:12.5px; color:#9A8F7A;">produit, étiquette, rayon ou ticket lisible</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="border:1px solid #E8DFCC; border-radius:18px; background:#fff; padding:24px;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#9A8F7A;">Bloc de chiffre</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;">
+            <sc-for list="{{ blocs }}" as="b" hint-placeholder-count="4">
+              <div style="border:1px solid #F0E9D8; border-radius:14px; background:#FDFBF6; padding:16px 17px;">
+                <div style="font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#9A8F7A;">{{ b.label }}</div>
+                <div style="margin-top:7px; font-family:'Bricolage Grotesque',sans-serif; font-size:29px; font-weight:800; letter-spacing:-.03em; color:{{ b.color }}; font-variant-numeric:tabular-nums;">{{ b.value }}</div>
+                <div style="margin-top:2px; font-size:12.5px; color:#6E6555; line-height:1.35;">{{ b.sub }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="margin-top:18px; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#9A8F7A;">Jauge</div>
+          <div style="margin-top:13px;">
+            <div style="display:flex; justify-content:space-between; font-size:13.5px; color:#6E6555;"><span>Kaolack</span><span style="font-weight:700; color:#16223D;">2 530 F</span></div>
+            <div style="margin-top:7px; height:12px; background:#F0E9D8; border-radius:6px; overflow:hidden;"><div style="height:100%; width:79%; background:#C6402A;"></div></div>
+            <div style="display:flex; justify-content:space-between; font-size:13.5px; color:#6E6555; margin-top:13px;"><span>Thiès</span><span style="font-weight:700; color:#16223D;">1 890 F</span></div>
+            <div style="margin-top:7px; height:12px; background:#F0E9D8; border-radius:6px; overflow:hidden;"><div style="height:100%; width:59%; background:#0B7A4B;"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPLICATION -->
+    <section style="padding:72px 0 0;">
+      <div style="font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#9A8F7A;">05 · Application</div>
+      <h2 style="margin:14px 0 8px; font-family:'Bricolage Grotesque',sans-serif; font-size:42px; font-weight:700; letter-spacing:-.03em;">La charte en situation</h2>
+      <p style="margin:0 0 32px; font-size:17px; line-height:1.55; color:#6E6555; max-width:680px;">Deux écrans du prototype redessinés avec cette charte : l'en-tête de campagne et la carte de relevé sur mobile.</p>
+
+      <div style="display:grid; grid-template-columns:minmax(0,1.5fr) minmax(280px,340px); gap:20px; align-items:start;">
+
+        <div style="border-radius:22px; overflow:hidden; background:#16223D; color:#FBF6EC;">
+          <div style="height:9px; background-image:repeating-linear-gradient(90deg, #0B7A4B 0 38px, #F2B233 38px 56px, #C6402A 56px 68px, #9C2F52 68px 82px);"></div>
+          <div style="padding:28px 30px 30px;">
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <span style="font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; background:#9C2F52; border-radius:999px; padding:6px 12px;">Campagne active</span>
+              <span style="font-size:13px; color:rgba(251,246,236,.65);">17 – 23 août · jour 4 sur 7</span>
+            </div>
+            <h3 style="margin:18px 0 6px; font-family:'Bricolage Grotesque',sans-serif; font-size:34px; font-weight:800; letter-spacing:-.03em; line-height:1.1;">Café soluble instantané</h3>
+            <div style="font-size:15px; color:rgba(251,246,236,.68);">bocal 100 g · trois alternatives vérifiées</div>
+            <div style="display:flex; gap:34px; flex-wrap:wrap; margin-top:26px; align-items:flex-end;">
+              <div>
+                <div style="font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:rgba(251,246,236,.5);">Prix médian observé</div>
+                <div style="margin-top:6px; font-family:'Bricolage Grotesque',sans-serif; font-size:46px; font-weight:800; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums;">2 330 F</div>
+              </div>
+              <div style="font-size:26px; color:rgba(251,246,236,.3); padding-bottom:10px;">→</div>
+              <div>
+                <div style="font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#F2B233;">Prix citoyen demandé</div>
+                <div style="margin-top:6px; font-family:'Bricolage Grotesque',sans-serif; font-size:46px; font-weight:800; letter-spacing:-.04em; line-height:1; color:#F2B233; font-variant-numeric:tabular-nums;">1 900 F</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;">
+              <button style="flex:1; min-width:180px; min-height:54px; border:0; border-radius:12px; background:#0B7A4B; color:#fff; font-size:16.5px; font-weight:700; cursor:pointer;" style-hover="background:#095F3B">Je m'engage</button>
+              <button style="flex:1; min-width:180px; min-height:54px; border:1.5px solid rgba(251,246,236,.35); border-radius:12px; background:transparent; color:#FBF6EC; font-size:16.5px; font-weight:650; cursor:pointer;" style-hover="border-color:#FBF6EC">Voir les alternatives</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="border:1px solid #E8DFCC; border-radius:22px; background:#fff; padding:22px; box-shadow:0 8px 26px rgba(22,34,61,.07);">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px;">
+            <span style="font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#9A8F7A;">Relevé SP-24810</span>
+            <span style="display:inline-flex; align-items:center; gap:6px; border:1px solid #F5DFA8; background:#FDF6E4; color:#8A6A16; border-radius:999px; padding:6px 11px; font-size:12px; font-weight:700;">
+              <span style="width:6px; height:6px; border-radius:999px; background:#8A6A16; display:block;"></span>En attente
+            </span>
+          </div>
+          <h3 style="margin:14px 0 3px; font-family:'Bricolage Grotesque',sans-serif; font-size:21px; font-weight:700; letter-spacing:-.02em; line-height:1.25;">Café soluble instantané</h3>
+          <div style="font-size:13.5px; color:#9A8F7A;">bocal 100 g · Boutique Médina Baye</div>
+          <div style="margin-top:18px; display:flex; align-items:baseline; gap:10px;">
+            <span style="font-family:'Bricolage Grotesque',sans-serif; font-size:44px; font-weight:800; letter-spacing:-.04em; line-height:1; color:#C6402A; font-variant-numeric:tabular-nums;">2 900</span>
+            <span style="font-size:16px; font-weight:650; color:#9A8F7A;">FCFA</span>
+          </div>
+          <div style="margin-top:4px; font-size:13.5px; color:#6E6555;">soit 29 000 F/kg · + 53 % au prix demandé</div>
+          <div style="margin-top:18px; border-radius:12px; height:110px; background:#F7F2E6; border:1px solid #F0E9D8; background-image:repeating-linear-gradient(135deg, rgba(22,34,61,.05) 0 8px, transparent 8px 16px); display:flex; align-items:center; justify-content:center;">
+            <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#9A8F7A;">preuve photo</span>
+          </div>
+          <div style="margin-top:16px; font-size:13.5px; line-height:1.5; color:#4A4436;">« Le bocal est passé de 2 500 à 2 900 en une semaine. »</div>
+          <button style="width:100%; margin-top:18px; min-height:52px; border:0; border-radius:12px; background:#0B7A4B; color:#fff; font-size:16px; font-weight:700; cursor:pointer;" style-hover="background:#095F3B">Valider ce relevé</button>
+          <div style="height:5px; margin:18px -22px -22px; background-image:repeating-linear-gradient(90deg, #0B7A4B 0 30px, #F2B233 30px 44px, #C6402A 44px 54px, #9C2F52 54px 66px);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- USAGE -->
+    <section style="padding:72px 0 0;">
+      <div style="font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#9A8F7A;">06 · Usage</div>
+      <h2 style="margin:14px 0 32px; font-family:'Bricolage Grotesque',sans-serif; font-size:42px; font-weight:700; letter-spacing:-.03em;">Ce qui tient, ce qui casse</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px;">
+        <div style="border:1px solid #C5E0D0; border-radius:18px; background:#F3FAF5; padding:24px 26px;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#0B7A4B;">À faire</div>
+          <div style="display:flex; flex-direction:column; gap:13px; margin-top:16px;">
+            <sc-for list="{{ aFaire }}" as="x" hint-placeholder-count="5">
+              <div style="display:flex; gap:11px;">
+                <span style="flex:0 0 16px; color:#0B7A4B; font-weight:800; line-height:1.45;">✓</span>
+                <span style="flex:1; font-size:14.5px; line-height:1.5; color:#2E4A3B;">{{ x }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="border:1px solid #EBC9C1; border-radius:18px; background:#FDF4F2; padding:24px 26px;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#C6402A;">À éviter</div>
+          <div style="display:flex; flex-direction:column; gap:13px; margin-top:16px;">
+            <sc-for list="{{ aEviter }}" as="x" hint-placeholder-count="5">
+              <div style="display:flex; gap:11px;">
+                <span style="flex:0 0 16px; color:#C6402A; font-weight:800; line-height:1.45;">✕</span>
+                <span style="flex:1; font-size:14.5px; line-height:1.5; color:#6B3129;">{{ x }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer style="background:#16223D; color:rgba(251,246,236,.6);">
+    <div style="height:9px; background-image:repeating-linear-gradient(90deg, #0B7A4B 0 44px, #F2B233 44px 66px, #C6402A 66px 80px, #9C2F52 80px 96px);"></div>
+    <div style="max-width:1180px; margin:0 auto; padding:26px 40px; display:flex; gap:16px; justify-content:space-between; flex-wrap:wrap; font-size:13px;">
+      <span>Charte graphique {{ marque }} · v1 · Yombal&Co</span>
+      <span>Bricolage Grotesque + Figtree · palette 5 matières</span>
+    </div>
+  </footer>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280},&quot;marque&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Sama Panier&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;accentCampagne&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#9C2F52&quot;,&quot;options&quot;:[&quot;#9C2F52&quot;,&quot;#7A3E9C&quot;,&quot;#C6402A&quot;,&quot;#0E6E7A&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Palette&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accentCampagne ?? "#9C2F52";
+    return {
+      marque: this.props.marque ?? "Sama Panier",
+      vrai: true,
+      principes: ["Un chiffre dominant par écran", "Une seule action verte", "Cible tactile ≥ 52 px", "Couleur = sens, jamais décor"],
+      palette: [
+        { nom: "Vert téranga", hex: "#0B7A4B", usage: "Action principale, prix au niveau demandé, validation." },
+        { nom: "Or du mil", hex: "#F2B233", usage: "Attention, prix citoyen demandé, statut en attente." },
+        { nom: "Latérite", hex: "#C6402A", usage: "Écart au prix demandé, rejet, alerte de modération." },
+        { nom: "Indigo nuit", hex: "#16223D", usage: "Fonds structurants, texte, en-têtes de campagne." },
+        { nom: "Bissap", hex: accent, usage: "Réservé au marqueur de campagne active. Nulle part ailleurs." },
+        { nom: "Sable", hex: "#FBF6EC", usage: "Fond de toutes les pages. Les cartes restent blanches." }
+      ],
+      neutres: [
+        { hex: "#FFFFFF", nom: "Carte" }, { hex: "#F7F2E6", nom: "Fond doux" },
+        { hex: "#E8DFCC", nom: "Bordure" }, { hex: "#9A8F7A", nom: "Texte tertiaire" },
+        { hex: "#4A4436", nom: "Texte courant" }
+      ],
+      semantique: [
+        { hex: "#0B7A4B", txt: "Au prix demandé ou en dessous" },
+        { hex: "#F2B233", txt: "Au-dessus, écart inférieur à 15 %" },
+        { hex: "#C6402A", txt: "Au-dessus, écart de 15 % ou plus" },
+        { hex: "#B7AC97", txt: "Échantillon insuffisant — aucun agrégat publié" }
+      ],
+      echelle: [
+        { nom: "Titre de page", specs: "Bricolage 800 · 76/74 · -4 %", font: "'Bricolage Grotesque',sans-serif", size: "50px", weight: "800", ls: "-.04em", tt: "none", exemple: "Payer le juste prix" },
+        { nom: "Titre de section", specs: "Bricolage 700 · 42/46", font: "'Bricolage Grotesque',sans-serif", size: "34px", weight: "700", ls: "-.03em", tt: "none", exemple: "Observatoire des prix" },
+        { nom: "Chiffre dominant", specs: "Bricolage 800 · tabulaire", font: "'Bricolage Grotesque',sans-serif", size: "38px", weight: "800", ls: "-.04em", tt: "none", exemple: "2 330 FCFA" },
+        { nom: "Sous-titre", specs: "Figtree 700 · 21/30", font: "Figtree,sans-serif", size: "21px", weight: "700", ls: "-.01em", tt: "none", exemple: "Sept jours pour ramener le bocal à 1 900 F" },
+        { nom: "Corps", specs: "Figtree 400 · 17/26", font: "Figtree,sans-serif", size: "17px", weight: "400", ls: "0", tt: "none", exemple: "Aucun relevé n'est publié sans vérification humaine." },
+        { nom: "Petit", specs: "Figtree 400 · 14/20", font: "Figtree,sans-serif", size: "14px", weight: "400", ls: "0", tt: "none", exemple: "25 relevés vérifiés sur 30 jours · trois communes" },
+        { nom: "Étiquette", specs: "Figtree 700 · 11.5 · +12 %", font: "Figtree,sans-serif", size: "11.5px", weight: "700", ls: ".12em", tt: "uppercase", exemple: "Prix citoyen demandé" }
+      ],
+      redaction: [
+        "Le chiffre d'abord, l'explication après.",
+        "Phrases courtes, verbe actif, pas de jargon statistique dans les écrans publics.",
+        "Toujours nommer l'échantillon et la période à côté d'une médiane.",
+        "Jamais d'accusation : on décrit un prix constaté, pas une intention.",
+        "Français d'abord, wolof en second sur les supports de mobilisation."
+      ],
+      motifs: [
+        { nom: "Bande de signature", h: "62px", bc: "#FBF6EC", bg: "repeating-linear-gradient(90deg, #0B7A4B 0 44px, #F2B233 44px 66px, #C6402A 66px 80px, #9C2F52 80px 96px)", usage: "Haut de page, pied de carte, séparateur de section. Épaisseur 5 à 12 px en usage réel." },
+        { nom: "Trame de preuve", h: "62px", bc: "#F7F2E6", bg: "repeating-linear-gradient(135deg, rgba(22,34,61,.06) 0 8px, transparent 8px 16px)", usage: "Emplacement d'image en attente : photo de preuve, visuel produit, illustration à venir." },
+        { nom: "Aplat indigo", h: "62px", bc: "#16223D", bg: "none", usage: "En-tête de campagne, bilan, tout bloc qui doit trancher. Une seule zone indigo par écran." }
+      ],
+      rayons: [
+        { v: "6px", nom: "Puce" }, { v: "12px", nom: "Bouton, champ" },
+        { v: "18px", nom: "Carte" }, { v: "999px", nom: "Pilule" }
+      ],
+      ombres: [
+        { v: "none", nom: "Plat", usage: "Cartes dans une grille" },
+        { v: "0 2px 6px rgba(22,34,61,.06)", nom: "Léger", usage: "Carte détachée" },
+        { v: "0 8px 26px rgba(22,34,61,.10)", nom: "Flottant", usage: "Modale, carte mobile" }
+      ],
+      espacements: [
+        { v: "4px", nom: "Interne serré" }, { v: "8px", nom: "Étiquette / valeur" },
+        { v: "16px", nom: "Entre champs" }, { v: "24px", nom: "Padding de carte" },
+        { v: "72px", nom: "Entre sections" }
+      ],
+      statuts: [
+        { label: "Vérifié", bg: "#E7F3EC", border: "#C5E0D0", fg: "#0B7A4B" },
+        { label: "En attente", bg: "#FDF6E4", border: "#F5DFA8", fg: "#8A6A16" },
+        { label: "À compléter", bg: "#FDF6E4", border: "#F5DFA8", fg: "#8A6A16" },
+        { label: "Rejeté", bg: "#FBEEEB", border: "#EBC9C1", fg: "#C6402A" },
+        { label: "Contesté", bg: "#F2EDE0", border: "#E8DFCC", fg: "#6E6555" }
+      ],
+      blocs: [
+        { label: "Je m'engage", value: "3 184", sub: "intention déclarée", color: "#16223D" },
+        { label: "J'ai participé", value: "1 946", sub: "déclaré après J7", color: "#0B7A4B" },
+        { label: "Écart au prix demandé", value: "+ 23 %", sub: "430 FCFA", color: "#C6402A" },
+        { label: "Commerces au seuil", value: "7", sub: "vérifiés cette semaine", color: "#0B7A4B" }
+      ],
+      aFaire: [
+        "Un seul bouton vert par écran, à l'endroit où le pouce arrive.",
+        "Le prix normalisé au kilo ou au litre systématiquement sous le prix affiché.",
+        "L'échantillon et la période collés à chaque médiane.",
+        "La bande tissée en lisière, en signature discrète.",
+        "Contraste minimum 4,5:1 — l'or ne porte jamais de texte blanc."
+      ],
+      aEviter: [
+        "Le bissap ailleurs que sur le marqueur de campagne active.",
+        "Deux chiffres dominants en concurrence sur le même écran.",
+        "Le motif en fond derrière du texte courant.",
+        "Un dégradé, une ombre colorée, un aplat de couleur décoratif.",
+        "Une couleur de prix employée pour du décor : le vert veut dire quelque chose."
+      ]
+    };
+  }
+}
+
+</script>
+</body>
+</html>

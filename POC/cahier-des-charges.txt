@@ -1,0 +1,531 @@
+PLATEFORME CITOYENNE DIGITALE
+SAMA PANIER
+Cahier des charges fonctionnel et technique
+PROMESSE CENTRALE
+Un produit, un prix cible, sept jours de mobilisation et des résultats vérifiables en ligne.
+Objet : Conception et mise en œuvre d’un dispositif 100 % digital de lutte contre la vie chère au Sénégal
+Version : 1.0
+Date : Août 2026
+Statut : Document de cadrage
+[Heading1] 1. Présentation du projet
+Sama Panier est une plateforme citoyenne digitale destinée à documenter les prix, informer les consommateurs, organiser des campagnes de boycott ciblées et mesurer publiquement leurs résultats. Elle ne doit pas être présentée comme un simple site de boycott, mais comme un outil indépendant de défense du pouvoir d’achat.
+Le boycott constitue un moyen de pression encadré. Il intervient uniquement après la collecte et la vérification des données, l’identification d’une alternative et, lorsque cela est possible, une tentative de dialogue avec les acteurs concernés.
+POSITIONNEMENT
+Des prix vérifiés, une cible précise, une action limitée dans le temps et un résultat public.
+[Heading1] 2. Objectifs
+[Heading2] 2.1 Objectif général
+Créer un support digital national permettant aux citoyens de transformer des constats individuels sur la vie chère en données vérifiables, en décisions collectives et en actions mesurables.
+[Heading2] 2.2 Objectifs spécifiques
+[ListBullet] Collecter et vérifier les prix pratiqués dans les boutiques, marchés et grandes surfaces.
+[ListBullet] Comparer les prix selon les produits, conditionnements, communes et types de commerce.
+[ListBullet] Identifier les hausses documentées et expliquer, lorsque les données le permettent, la formation des prix.
+[ListBullet] Soumettre plusieurs produits au vote et concentrer chaque campagne sur une seule cible.
+[ListBullet] Fixer un seuil citoyen réaliste et une condition claire de sortie du boycott.
+[ListBullet] Proposer des alternatives accessibles afin que l’action ne repose pas sur la privation.
+[ListBullet] Organiser et suivre une campagne digitale de sept jours.
+[ListBullet] Publier les réponses des entreprises, commerçants et autorités.
+[ListBullet] Mesurer les résultats avant, pendant et après chaque campagne.
+[ListBullet] Conserver l’historique complet des campagnes, y compris celles qui échouent.
+[Heading1] 3. Publics utilisateurs
+Utilisateur
+Besoin principal
+Droit ou action
+Citoyen
+Comprendre les prix et participer
+Consulter, signaler, voter, s’engager et confirmer sa participation
+Modérateur
+Garantir la fiabilité
+Vérifier les preuves, corriger, rejeter et dépublier
+Administrateur
+Piloter la plateforme
+Configurer les produits, campagnes, seuils, alertes et bilans
+Commerce ou producteur
+Faire connaître un prix vérifié
+Soumettre une offre et demander une mise à jour
+Entreprise ou autorité
+Répondre à une campagne
+Transmettre une réponse officielle publiée avec sa source
+Média ou chercheur
+Exploiter les résultats publics
+Consulter les séries, la méthode et les bilans
+[Heading1] 4. Principes de fonctionnement
+Observer les prix : les citoyens transmettent des relevés accompagnés de preuves.
+Vérifier : aucun relevé n’est publié automatiquement.
+Choisir : trois produits documentés peuvent être soumis au vote.
+Agir : un seul produit est ciblé durant sept jours, avec un prix demandé et des alternatives.
+Mesurer : la plateforme suit les prix et la mobilisation avant, pendant et après.
+Rendre compte : un bilan transparent est publié, même en cas d’échec.
+[Heading2] 4.1 Règles non négociables
+[ListBullet] Une seule cible à la fois.
+[ListBullet] Aucune accusation sans preuve.
+[ListBullet] Une alternative identifiée avant le lancement.
+[ListBullet] Action pacifique, volontaire et transparente.
+[ListBullet] Aucun harcèlement, aucune obstruction des commerces et aucune dégradation.
+[ListBullet] Protection des petits commerçants, producteurs et salariés.
+[ListBullet] Aucune publication de donnée personnelle inutile.
+[ListBullet] Aucune estimation des pertes d’une entreprise sans données comptables fiables.
+[ListBullet] Publication de la méthodologie, des corrections et de toutes les conclusions.
+[Heading1] 5. Périmètre fonctionnel du site
+[Heading2] 5.1 Tableau de bord public
+Le premier écran doit permettre de comprendre immédiatement la campagne active et de consulter au moins un résultat utile.
+[ListBullet] Produit ciblé et visuel d’identification.
+[ListBullet] Prix médian observé et période de référence.
+[ListBullet] Prix citoyen demandé.
+[ListBullet] Écart absolu et en pourcentage.
+[ListBullet] Dates de début et de fin.
+[ListBullet] Compte à rebours.
+[ListBullet] Nombre de personnes ayant déclaré « Je m’engage ».
+[ListBullet] Nombre de personnes ayant déclaré « J’ai participé » après la campagne.
+[ListBullet] Nombre de communes représentées.
+[ListBullet] Nombre de relevés reçus et nombre de relevés vérifiés.
+[ListBullet] Nombre de commerces respectant le seuil.
+[ListBullet] Dernières évolutions et réponses officielles.
+[ListBullet] Accès direct aux alternatives, à la méthode et au formulaire de signalement.
+[Heading2] 5.2 Signalement d’un prix
+Le citoyen remplit un formulaire simple, optimisé pour le téléphone et utilisable avec une connexion limitée.
+Champ
+Obligation
+Règle
+Produit
+Obligatoire
+Sélection dans un référentiel contrôlé
+Marque
+Selon le produit
+Option « sans marque » si pertinent
+Quantité / conditionnement
+Obligatoire
+Grammes, kilogrammes, millilitres, litres ou unité
+Prix payé ou affiché
+Obligatoire
+Valeur en FCFA
+Point de vente
+Obligatoire
+Nom usuel ou catégorie de commerce
+Commune / quartier
+Obligatoire
+Localisation générale, sans adresse personnelle
+Date du relevé
+Obligatoire
+Date récente contrôlée
+Photo
+Obligatoire
+Produit, étiquette, rayon ou ticket lisible
+Commentaire
+Facultatif
+Information de contexte, sans accusation non étayée
+[Heading2] 5.3 Contrôle et modération
+Vérifier que la photo correspond au produit, au prix et au conditionnement déclarés.
+Détecter et fusionner les doublons.
+Comparer le relevé à ceux de la même zone.
+Exclure les images illisibles, anciennes, manipulées ou sans contexte suffisant.
+Masquer les visages, numéros de téléphone, coordonnées bancaires et autres données personnelles visibles.
+Attribuer un statut : en attente, validé, rejeté, à compléter ou contesté.
+Conserver une trace de la décision de modération.
+Permettre la rectification et le droit de réponse.
+[Heading2] 5.4 Observatoire des prix
+[ListBullet] Prix médian, plutôt que seule moyenne.
+[ListBullet] Prix minimum et maximum.
+[ListBullet] Nombre de relevés utilisés.
+[ListBullet] Date du dernier relevé.
+[ListBullet] Prix au kilo, au litre ou à l’unité.
+[ListBullet] Évolution hebdomadaire et mensuelle.
+[ListBullet] Comparaison par commune et type de commerce.
+[ListBullet] Historique des corrections.
+[ListBullet] Mention visible lorsque l’échantillon est insuffisant.
+[ListBullet] Distinction claire entre données vérifiées, données déclaratives et données officielles.
+[Heading2] 5.5 Fiche d’analyse d’un produit
+[ListBullet] Prix actuel et historique disponible.
+[ListBullet] Évolution absolue et en pourcentage.
+[ListBullet] Prix officiel ou de référence lorsqu’il existe.
+[ListBullet] Différence entre prix annoncé et prix pratiqué.
+[ListBullet] Éléments documentés de formation du prix : production ou importation, taxes, transport, stockage, grossiste et distribution.
+[ListBullet] Acteurs concernés, sans attribuer une responsabilité non démontrée.
+[ListBullet] Alternatives disponibles.
+[ListBullet] Sources, dates et limites de l’analyse.
+[Heading2] 5.6 Vote citoyen
+Chaque cycle peut présenter trois produits dont la hausse est suffisamment documentée. Les citoyens votent sur le site ; un seul produit est retenu.
+[ListBullet] Période de vote clairement indiquée.
+[ListBullet] Une participation par utilisateur ou mécanisme raisonnable de limitation des votes multiples.
+[ListBullet] Résultats visibles selon la règle décidée par l’administrateur : en direct ou à la clôture.
+[ListBullet] Archivage du nombre de votes, de la période et du produit retenu.
+[ListBullet] Possibilité de ne pas lancer la campagne si les données ou alternatives sont insuffisantes.
+[Heading1] 6. Module central : boycott digital de sept jours
+[Heading2] 6.1 Conditions préalables
+[ListBullet] Prix observés pendant au moins quatorze jours.
+[ListBullet] Échantillon géographique et quantitatif jugé suffisant.
+[ListBullet] Produit ou catégorie clairement identifiable.
+[ListBullet] Prix cible réaliste et justifié.
+[ListBullet] Alternative accessible identifiée.
+[ListBullet] Acteurs concernés invités à répondre.
+[ListBullet] Kit de communication prêt.
+[ListBullet] Règles d’arrêt et de prolongation publiées avant le lancement.
+[Heading2] 6.2 Page de campagne
+Chaque campagne dispose d’une page unique servant de source officielle. Elle doit contenir :
+[ListBullet] Le nom exact et l’image du produit.
+[ListBullet] Le prix médian observé.
+[ListBullet] Le prix citoyen demandé.
+[ListBullet] La méthode de calcul.
+[ListBullet] Les dates et la durée de sept jours.
+[ListBullet] Les territoires couverts.
+[ListBullet] Les acteurs concernés.
+[ListBullet] La revendication précise.
+[ListBullet] Les alternatives recommandées.
+[ListBullet] Les consignes de participation.
+[ListBullet] Le journal quotidien.
+[ListBullet] Les réponses officielles.
+[ListBullet] Le tableau des résultats.
+[ListBullet] Les conditions d’arrêt, de prolongation ou de réorientation.
+[Heading2] 6.3 Double compteur de mobilisation
+La plateforme ne doit pas confondre l’intention avec la participation. Deux actions distinctes sont prévues :
+Moment
+Action citoyenne
+Signification
+Avant et pendant
+Je m’engage
+Intention déclarée de respecter le boycott
+À la fin
+J’ai participé
+Participation déclarée après les sept jours
+Le tableau de bord affiche séparément les deux valeurs et calcule le taux de conversion entre engagement et participation déclarée. Ces chiffres ne constituent ni une mesure des ventes ni une preuve de perte financière.
+[Heading2] 6.4 Suivi quotidien
+[ListBullet] Nouveaux prix validés.
+[ListBullet] Évolution du prix médian.
+[ListBullet] Commerces ayant atteint ou dépassé favorablement le seuil.
+[ListBullet] Nombre d’engagements et participations déclarées.
+[ListBullet] Communes représentées.
+[ListBullet] Réponses d’entreprises, organisations professionnelles et autorités.
+[ListBullet] Promotions ou changements de conditionnement observés.
+[ListBullet] Alternatives les plus consultées ou déclarées.
+[ListBullet] Informations fausses ou trompeuses démenties.
+[ListBullet] Incidents de modération et corrections significatives.
+[Heading2] 6.5 Condition de sortie
+RÈGLE PROPOSÉE
+Le boycott prend fin lorsque le prix médian descend au seuil citoyen fixé et s’y maintient pendant au moins quatorze jours. Toute autre condition doit être définie et publiée avant le lancement.
+[Heading2] 6.6 Décisions possibles
+Issue
+Critère
+Décision
+Victoire
+Seuil atteint et maintenu
+Clôture, surveillance et publication du résultat
+Résultat partiel
+Baisse réelle mais seuil non atteint
+Négociation ou courte prolongation soumise à décision
+Absence de résultat
+Aucune baisse durable
+Réorientation, prolongation motivée ou clôture sans succès
+Données insuffisantes
+Échantillon ou preuve trop faible
+Suspension sans conclure à un succès ou échec
+[Heading1] 7. Alternatives et « juste prix »
+[Heading2] 7.1 Répertoire d’alternatives
+[ListBullet] Produits ou marques de substitution.
+[ListBullet] Conditionnements plus avantageux.
+[ListBullet] Comparaison systématique du prix au kilo ou au litre.
+[ListBullet] Producteurs locaux et circuits courts vérifiés.
+[ListBullet] Points d’achat groupé.
+[ListBullet] Commerces proposant un prix inférieur ou égal au seuil.
+[ListBullet] Économie potentielle calculée à partir de données datées.
+[Heading2] 7.2 Carte du juste prix
+[ListBullet] Localisation générale du commerce.
+[ListBullet] Produit, conditionnement et prix.
+[ListBullet] Date de la dernière vérification.
+[ListBullet] Statut : déclaré, vérifié ou expiré.
+[ListBullet] Disponibilité déclarée.
+[ListBullet] Bouton de signalement d’un changement.
+Le référencement ne vaut pas certification permanente. Un prix devient expiré après une durée paramétrable et doit être confirmé à nouveau.
+[Heading1] 8. Communication et mobilisation digitale
+[Heading2] 8.1 Alertes
+Les utilisateurs peuvent choisir les canaux disponibles : WhatsApp, Telegram, email et notifications du site.
+[ListBullet] Annonce du vote.
+[ListBullet] Rappel avant le début.
+[ListBullet] Notification au lancement.
+[ListBullet] Point quotidien.
+[ListBullet] Annonce d’une baisse significative.
+[ListBullet] Publication d’une réponse officielle.
+[ListBullet] Alerte à deux jours de la fin.
+[ListBullet] Demande de confirmation « J’ai participé ».
+[ListBullet] Publication du bilan provisoire et du bilan définitif.
+[Heading2] 8.2 Kit numérique téléchargeable
+[ListBullet] Affiche officielle.
+[ListBullet] Visuel carré Instagram.
+[ListBullet] Format vertical pour statuts WhatsApp, Stories et TikTok.
+[ListBullet] Courte vidéo explicative.
+[ListBullet] Message prêt à partager.
+[ListBullet] Résumé en français.
+[ListBullet] Résumé en wolof.
+[ListBullet] Version bilingue selon les besoins.
+[ListBullet] QR code renvoyant directement vers la page de campagne.
+Tous les supports doivent utiliser les mêmes chiffres, dates, seuils et formulations afin d’éviter les contradictions.
+[Heading2] 8.3 Partage responsable
+[ListBullet] Lien unique et traçable vers la source officielle.
+[ListBullet] Date de mise à jour visible.
+[ListBullet] Boutons de partage sans préremplir d’accusations.
+[ListBullet] Corrections répercutées sur la page officielle.
+[ListBullet] Archive des versions majeures du message de campagne.
+[Heading1] 9. Mesure de l’impact
+[Heading2] 9.1 Avant la campagne : J-14 à J-1
+[ListBullet] Prix et nombre de relevés.
+[ListBullet] Disponibilité du produit.
+[ListBullet] Promotions observées.
+[ListBullet] Conditionnements vendus.
+[ListBullet] Alternatives accessibles.
+[ListBullet] Réponses préalables des acteurs concernés.
+[Heading2] 9.2 Pendant la campagne : J1 à J7
+[ListBullet] Engagements citoyens.
+[ListBullet] Relevés validés.
+[ListBullet] Évolution quotidienne des prix.
+[ListBullet] Commerces au seuil.
+[ListBullet] Réponses officielles.
+[ListBullet] Alternatives consultées ou déclarées.
+[ListBullet] Corrections et incidents.
+[Heading2] 9.3 Après la campagne : J8 à J21
+[ListBullet] Maintien ou remontée du prix.
+[ListBullet] Éventuel report des achats.
+[ListBullet] Évolution du nombre de commerces au seuil.
+[ListBullet] Respect des engagements.
+[ListBullet] Confirmation « J’ai participé ».
+[ListBullet] Décision finale.
+[Heading2] 9.4 Indicateurs
+Indicateur
+Définition
+Précaution
+Prix médian
+Médiane des relevés validés comparables
+Afficher l’échantillon et la période
+Prix minimum / maximum
+Bornes observées
+Ne pas généraliser un cas isolé
+Engagements
+Clics validés sur « Je m’engage »
+Mesure d’intention
+Participations
+Déclarations « J’ai participé »
+Donnée déclarative
+Taux de conversion
+Participations / engagements
+Ne mesure pas les ventes
+Commerces au seuil
+Points vérifiés respectant le prix cible
+Validité limitée dans le temps
+Couverture
+Communes et zones représentées
+Signaler les zones absentes
+Baisse durable
+Seuil atteint pendant 14 jours
+Comparer des produits identiques
+[Heading1] 10. Bilan public et historique
+Chaque campagne produit une page de bilan provisoire à J7 puis un bilan définitif à J21.
+[ListBullet] Situation avant, pendant et après.
+[ListBullet] Prix médian, minimum et maximum.
+[ListBullet] Nombre de relevés validés et rejetés.
+[ListBullet] Engagements et participations déclarées.
+[ListBullet] Communes mobilisées.
+[ListBullet] Commerces au seuil.
+[ListBullet] Réponses reçues.
+[ListBullet] Engagements obtenus et statut de leur application.
+[ListBullet] Limites des données.
+[ListBullet] Décision finale et justification.
+[ListBullet] Fichiers ou données ouvertes publiables, sous une forme protégeant les personnes.
+[ListBullet] Mention explicite en cas d’échec.
+L’historique doit permettre de consulter toutes les campagnes, leurs versions, leurs preuves principales et leurs résultats.
+[Heading1] 11. Administration et gouvernance
+[Heading2] 11.1 Rôles
+Rôle
+Responsabilités
+Comité de pilotage
+Valide la charte, la méthodologie, les produits éligibles et les décisions sensibles.
+Équipe données
+Nettoie les relevés, calcule les indicateurs et documente la méthode.
+Modération
+Contrôle les preuves, protège les données personnelles et traite les contestations.
+Équipe campagne
+Prépare le kit, les alertes, le journal quotidien et les relations avec les acteurs.
+Administration technique
+Gère les comptes, paramètres, sauvegardes, sécurité et disponibilité.
+Référents territoriaux
+Améliorent la couverture et vérifient les informations locales.
+[Heading2] 11.2 Traçabilité
+[ListBullet] Journal des actions administratives.
+[ListBullet] Identité interne du modérateur et date de chaque décision.
+[ListBullet] Motif de rejet ou de correction.
+[ListBullet] Historique des seuils, dates et messages de campagne.
+[ListBullet] Sauvegarde des réponses officielles et de leurs sources.
+[ListBullet] Procédure de recours ou de contestation.
+[Heading1] 12. Exigences techniques
+[Heading2] 12.1 Architecture fonctionnelle
+[ListBullet] Site web responsive, prioritairement mobile.
+[ListBullet] Interface d’administration sécurisée.
+[ListBullet] Base de données structurée pour produits, prix, preuves, commerces, zones, votes, engagements, campagnes et bilans.
+[ListBullet] Stockage sécurisé des images avec contrôle d’accès.
+[ListBullet] Moteur de calcul des médianes, écarts et évolutions.
+[ListBullet] Système d’alertes multicanal selon les intégrations disponibles.
+[ListBullet] Génération ou mise à disposition des kits numériques.
+[ListBullet] Export de données agrégées.
+[ListBullet] Journalisation des opérations sensibles.
+[Heading2] 12.2 Performance et accessibilité
+[ListBullet] Chargement rapide sur réseau mobile.
+[ListBullet] Compression des images avant envoi.
+[ListBullet] Formulaires utilisables au clavier et sur écran tactile.
+[ListBullet] Contrastes lisibles et taille de texte suffisante.
+[ListBullet] Libellés explicites et messages d’erreur compréhensibles.
+[ListBullet] Compatibilité avec les principaux navigateurs mobiles.
+[ListBullet] Pages publiques consultables sans création de compte.
+[ListBullet] Prévoir des contenus en français et en wolof ; architecture extensible à d’autres langues nationales.
+[Heading2] 12.3 Sécurité et protection des données
+[ListBullet] Collecte minimale des données personnelles.
+[ListBullet] Consentement clair pour les notifications.
+[ListBullet] Chiffrement des échanges.
+[ListBullet] Contrôle des droits par rôle.
+[ListBullet] Protection contre les votes multiples, robots, spam et envois massifs.
+[ListBullet] Analyse des fichiers transmis et limitation de leur taille.
+[ListBullet] Sauvegardes régulières et procédure de restauration.
+[ListBullet] Durées de conservation définies.
+[ListBullet] Possibilité de suppression ou d’anonymisation des comptes et contributions, sous réserve des obligations de preuve.
+[ListBullet] Aucun affichage public de l’identité d’un contributeur sans consentement explicite.
+[Heading2] 12.4 Intégrité des données
+[ListBullet] Horodatage de chaque relevé.
+[ListBullet] Référence unique.
+[ListBullet] Statut de validation.
+[ListBullet] Historique des modifications.
+[ListBullet] Séparation entre donnée brute, donnée validée et indicateur calculé.
+[ListBullet] Recalcul automatique des indicateurs après correction.
+[ListBullet] Affichage de la date de dernière mise à jour.
+[ListBullet] Détection de valeurs aberrantes, sans rejet automatique définitif.
+[Heading1] 13. Parcours utilisateurs essentiels
+[Heading2] 13.1 Signaler un prix
+Choisir le produit.
+Saisir prix et conditionnement.
+Indiquer commune et type de commerce.
+Ajouter la photo.
+Vérifier le récapitulatif.
+Accepter les règles de contribution.
+Envoyer.
+Recevoir le statut du signalement.
+[Heading2] 13.2 Participer à une campagne
+Lire la page officielle.
+Comprendre le prix cible et les alternatives.
+Cliquer sur « Je m’engage ».
+Recevoir les alertes choisies.
+Consulter le journal quotidien.
+À J7, cliquer sur « J’ai participé ».
+Consulter le bilan à J21.
+[Heading2] 13.3 Modérer un relevé
+Ouvrir la file d’attente.
+Contrôler preuve et métadonnées.
+Comparer les doublons.
+Masquer les données sensibles.
+Valider, demander un complément ou rejeter.
+Enregistrer le motif.
+Déclencher le recalcul si nécessaire.
+[Heading1] 14. Calendrier type d’une campagne
+Période
+Action digitale
+Livrable
+J-14 à J-8
+Collecte et vérification des prix
+Base de référence
+J-7 à J-4
+Vote citoyen entre trois produits
+Produit retenu
+J-3 à J-1
+Publication du seuil, des alternatives et du kit
+Page officielle prête
+J1 à J7
+Boycott et suivi quotidien
+Journal et tableau de bord
+J8 à J20
+Contrôle de la baisse et confirmation des participants
+Suivi post-campagne
+J21
+Publication du bilan définitif
+Décision documentée
+[Heading1] 15. Déploiement recommandé
+[Heading2] 15.1 Phase pilote
+Commencer par une expérimentation de trente jours dans Dakar, Kaolack et Thiès, sur un seul produit non vital disposant de plusieurs alternatives. Cette phase doit tester la collecte, la modération, la mobilisation et le calcul des résultats.
+[Heading2] 15.2 Version minimale opérationnelle
+[ListBullet] Tableau de bord.
+[ListBullet] Formulaire de signalement avec photo.
+[ListBullet] Interface de modération.
+[ListBullet] Observatoire des prix.
+[ListBullet] Fiche produit.
+[ListBullet] Vote citoyen.
+[ListBullet] Page de campagne.
+[ListBullet] Double compteur « Je m’engage / J’ai participé ».
+[ListBullet] Répertoire d’alternatives.
+[ListBullet] Journal quotidien.
+[ListBullet] Bilan public.
+[ListBullet] Administration des contenus et campagnes.
+[Heading2] 15.3 Évolutions ultérieures
+[ListBullet] Carte interactive avancée.
+[ListBullet] Achats groupés intégrés.
+[ListBullet] Applications mobiles si l’usage le justifie.
+[ListBullet] API publique pour les données agrégées.
+[ListBullet] Notifications plus avancées.
+[ListBullet] Réseau élargi de référents territoriaux.
+[ListBullet] Tableaux comparatifs nationaux et historiques longs.
+[Heading1] 16. Critères de réussite et recette
+[ListBullet] Un citoyen peut signaler un prix depuis un téléphone en quelques étapes.
+[ListBullet] Aucun signalement non validé n’apparaît comme donnée vérifiée.
+[ListBullet] Le prix au litre ou au kilo est calculé correctement.
+[ListBullet] La médiane utilise uniquement des relevés comparables et validés.
+[ListBullet] Les résultats du vote sont protégés contre les répétitions évidentes.
+[ListBullet] La page de campagne contient toutes les informations obligatoires.
+[ListBullet] Les compteurs engagement et participation restent distincts.
+[ListBullet] Les données d’exemple sont explicitement identifiées.
+[ListBullet] Le journal quotidien peut être mis à jour par l’équipe autorisée.
+[ListBullet] Le bilan distingue faits, données déclaratives, estimations et limites.
+[ListBullet] La plateforme fonctionne sur les principaux écrans mobiles.
+[ListBullet] Les données personnelles présentes sur les preuves ne sont pas rendues publiques.
+[ListBullet] La date de mise à jour et la méthode sont visibles.
+[ListBullet] Une campagne peut être suspendue sans produire de conclusion trompeuse.
+[Heading1] 17. Livrables attendus
+Maquettes fonctionnelles des écrans mobile et ordinateur.
+Identité visuelle et système de composants.
+Site public responsive.
+Espace d’administration.
+Base de données et système de stockage des preuves.
+Module de collecte et de modération.
+Module de vote et de campagne.
+Module d’alertes selon les canaux retenus.
+Observatoire et tableau de bord.
+Module d’alternatives et carte du juste prix.
+Historique et bilans.
+Documentation d’administration.
+Guide de modération et protocole de vérification.
+Plan de sauvegarde, sécurité et continuité.
+Formation de l’équipe de gestion.
+Rapport de tests et procès-verbal de recette.
+[Heading1] 18. Hors périmètre initial
+[ListBullet] Calcul automatique ou publication de pertes financières supposées d’une entreprise.
+[ListBullet] Accusation publique fondée sur un seul signalement.
+[ListBullet] Publication automatique sans modération.
+[ListBullet] Certification permanente du prix d’un commerce.
+[ListBullet] Vente directe ou paiement en ligne, sauf décision ultérieure pour les achats groupés.
+[ListBullet] Blocage physique, intimidation ou harcèlement des commerces et consommateurs.
+[ListBullet] Campagnes simultanées sur plusieurs produits.
+[Heading1] 19. Risques et réponses
+Risque
+Réponse prévue
+Fausses données
+Preuve obligatoire, modération, historique et sanctions de compte
+Manipulation du vote
+Limitation, détection d’anomalies et audit
+Report des achats
+Mesure sur plusieurs semaines, pas seulement le jour du boycott
+Atteinte aux petits acteurs
+Ciblage précis, alternatives et analyse de la chaîne de valeur
+Essoufflement
+Campagne courte, objectif chiffré, journal quotidien et résultat publié
+Confusion intention / action
+Double compteur engagement et participation
+Diffamation ou accusation erronée
+Langage factuel, sources, droit de réponse et correction
+Fuite de données
+Minimisation, contrôle d’accès, anonymisation et sauvegardes
+Prix non comparables
+Normalisation au kilo/litre et contrôle du conditionnement
+[Heading1] 20. Synthèse
+LOGIQUE DU DISPOSITIF
+Observer les prix. Vérifier les preuves. Choisir une seule cible. Proposer des alternatives. Organiser sept jours de mobilisation. Mesurer pendant quatorze jours supplémentaires. Publier le résultat.
+La valeur distinctive de Sama Panier ne réside pas dans le boycott seul. Elle réside dans la capacité du support digital à produire une mobilisation structurée, traçable, pacifique et mesurable, fondée sur des données vérifiables et une méthode publique.

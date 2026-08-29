@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@300..800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin:0; padding:0; background:#F5F7FA; }
+  * { box-sizing:border-box; }
+  a { color:#0E9F6E; text-decoration:none; }
+  a:hover { color:#0F2D52; text-decoration:underline; }
+  button { font-family:inherit; }
+</style>
+</helmet>
+<div style="background:#F5F7FA; color:#2E3440; font-family:Inter,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased;">
+
+  <section style="background:#0F2D52; color:#FFFFFF; padding:0 0 64px;">
+    <div style="height:6px; background:linear-gradient(90deg,#0E9F6E 0%,#0E9F6E 46%,#FF5A36 46%,#FF5A36 76%,#D92B2B 76%,#D92B2B 100%);"></div>
+    <div style="max-width:1180px; margin:0 auto; padding:60px 40px 0;">
+      <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:11px; background:#FFFFFF; color:#0F2D52; border-radius:12px; padding:11px 17px;">
+          <span style="width:24px; height:24px; border-radius:7px; background:#0E9F6E; display:block; position:relative;">
+            <span style="position:absolute; inset:auto auto 6px 6px; width:9px; height:9px; border-radius:999px; background:#FF5A36; display:block;"></span>
+          </span>
+          <span style="font-family:Poppins,sans-serif; font-size:22px; font-weight:700; letter-spacing:-.02em;">{{ marque }}</span>
+        </div>
+        <span style="font-size:12.5px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.5);">Charte graphique · v2 · août 2026</span>
+      </div>
+      <h1 style="margin:50px 0 0; font-family:Poppins,sans-serif; font-size:70px; font-weight:700; letter-spacing:-.035em; line-height:1.02; max-width:900px; text-wrap:pretty;">Clair, chiffré, digne de confiance.</h1>
+      <p style="margin:28px 0 0; font-size:20px; line-height:1.55; max-width:700px; color:rgba(255,255,255,.75); text-wrap:pretty;">Marine pour la structure et la crédibilité. Émeraude pour l'action et l'économie réalisée. Corail et rouge, en petites surfaces, pour les rabais et les pastilles. Le fond reste blanc.</p>
+      <div style="display:flex; gap:10px; margin-top:36px; flex-wrap:wrap;">
+        <sc-for list="{{ principes }}" as="p" hint-placeholder-count="4">
+          <span style="border:1px solid rgba(255,255,255,.2); border-radius:8px; padding:10px 16px; font-size:14px; font-weight:500; color:rgba(255,255,255,.88);">{{ p }}</span>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <div style="max-width:1180px; margin:0 auto; padding:0 40px 100px;">
+
+    <section style="padding:72px 0 0;">
+      <div style="font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#8A94A6;">01 · Couleurs</div>
+      <h2 style="margin:12px 0 8px; font-family:Poppins,sans-serif; font-size:40px; font-weight:700; letter-spacing:-.03em;">Une principale, deux accents</h2>
+      <p style="margin:0 0 30px; font-size:16.5px; line-height:1.6; color:#5B6577; max-width:660px;">Le marine domine en surface. L'émeraude ne sert qu'à l'action et à l'économie. Le corail et le rouge restent des pastilles : jamais un fond de section, jamais un aplat large.</p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px;">
+        <sc-for list="{{ palette }}" as="c" hint-placeholder-count="6">
+          <div style="border:1px solid #E4E8EF; border-radius:14px; overflow:hidden; background:#fff;">
+            <div style="height:118px; background:{{ c.hex }}; border-bottom:1px solid #E4E8EF;"></div>
+            <div style="padding:15px 17px 17px;">
+              <div style="font-family:Poppins,sans-serif; font-size:16.5px; font-weight:600; letter-spacing:-.01em; color:#0F2D52;">{{ c.nom }}</div>
+              <div style="margin-top:3px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; color:#8A94A6;">{{ c.hex }}</div>
+              <div style="margin-top:9px; font-size:13.5px; line-height:1.5; color:#5B6577;">{{ c.usage }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:14px;">
+        <div style="border:1px solid #E4E8EF; border-radius:14px; background:#fff; padding:20px 22px;">
+          <div style="font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A94A6;">Neutres</div>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <sc-for list="{{ neutres }}" as="n" hint-placeholder-count="5">
+              <div style="flex:1;">
+                <div style="height:52px; border-radius:8px; background:{{ n.hex }}; border:1px solid #E4E8EF;"></div>
+                <div style="margin-top:7px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; color:#8A94A6;">{{ n.hex }}</div>
+                <div style="font-size:11.5px; color:#5B6577;">{{ n.nom }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="margin-top:14px; padding-top:13px; border-top:1px solid #EEF1F6; font-size:12.5px; color:#8A94A6; line-height:1.5;">Fond de page gris très clair, cartes blanches, texte anthracite. Le noir pur n'est jamais utilisé.</div>
+        </div>
+        <div style="border:1px solid #E4E8EF; border-radius:14px; background:#fff; padding:20px 22px;">
+          <div style="font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A94A6;">Code couleur des prix</div>
+          <div style="display:flex; flex-direction:column; gap:11px; margin-top:14px;">
+            <sc-for list="{{ semantique }}" as="s" hint-placeholder-count="4">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span style="flex:0 0 14px; height:14px; border-radius:4px; background:{{ s.hex }}; display:block;"></span>
+                <span style="flex:1; font-size:14px; line-height:1.35;">{{ s.txt }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="margin-top:14px; padding-top:13px; border-top:1px solid #EEF1F6; font-size:12.5px; color:#8A94A6; line-height:1.5;">Ces quatre couleurs ne qualifient qu'un prix. Elles ne décorent jamais.</div>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:72px 0 0;">
+      <div style="font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#8A94A6;">02 · Typographie</div>
+      <h2 style="margin:12px 0 8px; font-family:Poppins,sans-serif; font-size:40px; font-weight:700; letter-spacing:-.03em;">Poppins + Inter</h2>
+      <p style="margin:0 0 30px; font-size:16.5px; line-height:1.6; color:#5B6577; max-width:660px;">Poppins, géométrique, pour les titres et les chiffres clés. Inter pour le corps et l'interface. Le contraste de graisse fait le travail : 700 ou 800 sur les montants, 400 sur le texte courant. Rien au milieu.</p>
+
+      <div style="border:1px solid #E4E8EF; border-radius:14px; background:#fff; overflow:hidden;">
+        <sc-for list="{{ echelle }}" as="t" hint-placeholder-count="7">
+          <div style="display:flex; gap:26px; align-items:baseline; padding:19px 26px; border-bottom:1px solid #EEF1F6;">
+            <span style="flex:0 0 170px;">
+              <span style="display:block; font-size:12.5px; font-weight:600; color:#0F2D52;">{{ t.nom }}</span>
+              <span style="display:block; margin-top:3px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:10.5px; color:#8A94A6;">{{ t.specs }}</span>
+            </span>
+            <span style="flex:1; font-family:{{ t.font }}; font-size:{{ t.size }}; font-weight:{{ t.weight }}; letter-spacing:{{ t.ls }}; line-height:1.18; color:#0F2D52; text-transform:{{ t.tt }};">{{ t.exemple }}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin-top:14px;">
+        <div style="border:1px solid #E4E8EF; border-radius:14px; background:#fff; padding:22px 24px;">
+          <div style="font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A94A6;">Le chiffre est l'illustration</div>
+          <div style="margin-top:14px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;">
+            <span style="font-family:Poppins,sans-serif; font-size:60px; font-weight:800; letter-spacing:-.04em; line-height:.95; color:#0F2D52; font-variant-numeric:tabular-nums;">2 330 F</span>
+            <span style="display:inline-flex; align-items:center; background:#FF5A36; color:#fff; border-radius:6px; padding:6px 10px; font-family:Poppins,sans-serif; font-size:14px; font-weight:700;">− 18 %</span>
+          </div>
+          <div style="margin-top:10px; font-size:14.5px; color:#5B6577; line-height:1.5;">Prix médian observé, 25 relevés vérifiés</div>
+          <div style="margin-top:16px; padding-top:15px; border-top:1px solid #EEF1F6; font-size:13.5px; color:#5B6577; line-height:1.55;">Un écran porte un chiffre dominant, jamais trois. Le pourcentage de rabais l'accompagne en pastille corail, jamais en gros caractères concurrents.</div>
+        </div>
+        <div style="border:1px solid #E4E8EF; border-radius:14px; background:#fff; padding:22px 24px;">
+          <div style="font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A94A6;">Règles de rédaction</div>
+          <div style="display:flex; flex-direction:column; gap:12px; margin-top:15px;">
+            <sc-for list="{{ redaction }}" as="r" hint-placeholder-count="5">
+              <div style="display:flex; gap:11px;">
+                <span style="flex:0 0 14px; color:#0E9F6E; font-weight:700; line-height:1.5;">·</span>
+                <span style="flex:1; font-size:14.5px; line-height:1.55; color:#3D4757;">{{ r }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:72px 0 0;">
+      <div style="font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#8A94A6;">03 · Surfaces</div>
+      <h2 style="margin:12px 0 8px; font-family:Poppins,sans-serif; font-size:40px; font-weight:700; letter-spacing:-.03em;">Cartes blanches sur gris clair</h2>
+      <p style="margin:0 0 30px; font-size:16.5px; line-height:1.6; color:#5B6577; max-width:660px;">Pas de texture, pas de dégradé. La hiérarchie vient du blanc posé sur le gris, d'une bordure fine et d'une ombre discrète.</p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px;">
+        <div style="border:1px solid #E4E8EF; border-radius:14px; background:#fff; padding:22px 24px;">
+          <div style="font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A94A6;">Rayons</div>
+          <div style="display:flex; gap:12px; margin-top:16px; align-items:flex-end;">
+            <sc-for list="{{ rayons }}" as="r" hint-placeholder-count="4">
+              <div style="flex:1; text-align:center;">
+                <div style="height:54px; background:#F5F7FA; border:1px solid #E4E8EF; border-radius:{{ r.v }};"></div>
+                <div style="margin-top:7px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#8A94A6;">{{ r.v }}</div>
+                <div style="font-size:11.5px; color:#5B6577;">{{ r.nom }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="border:1px solid #E4E8EF; border-radius:14px; background:#fff; padding:22px 24px;">
+          <div style="font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A94A6;">Élévation</div>
+          <div style="display:flex; gap:14px; margin-top:16px;">
+            <sc-for list="{{ ombres }}" as="o" hint-placeholder-count="3">
+              <div style="flex:1;">
+                <div style="height:54px; background:#fff; border:1px solid #E4E8EF; border-radius:12px; box-shadow:{{ o.v }};"></div>
+                <div style="margin-top:9px; font-size:12px; font-weight:600; color:#0F2D52;">{{ o.nom }}</div>
+                <div style="font-size:11.5px; color:#8A94A6; line-height:1.4;">{{ o.usage }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="border:1px solid #E4E8EF; border-radius:14px; background:#fff; padding:22px 24px;">
+          <div style="font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A94A6;">Espacement</div>
+          <div style="display:flex; flex-direction:column; gap:9px; margin-top:16px;">
+            <sc-for list="{{ espacements }}" as="e" hint-placeholder-count="5">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span style="flex:0 0 46px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#8A94A6;">{{ e.v }}</span>
+                <span style="height:10px; width:{{ e.v }}; background:#0E9F6E; border-radius:2px; display:block;"></span>
+                <span style="flex:1; font-size:12px; color:#5B6577;">{{ e.nom }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:72px 0 0;">
+      <div style="font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#8A94A6;">04 · Composants</div>
+      <h2 style="margin:12px 0 8px; font-family:Poppins,sans-serif; font-size:40px; font-weight:700; letter-spacing:-.03em;">Une action évidente par écran</h2>
+      <p style="margin:0 0 30px; font-size:16.5px; line-height:1.6; color:#5B6577; max-width:660px;">Hauteur minimale de 52 px pour toute cible tactile. Un seul bouton émeraude par écran : c'est l'action attendue.</p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px;">
+
+        <div style="border:1px solid #E4E8EF; border-radius:14px; background:#fff; padding:24px;">
+          <div style="font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A94A6;">Boutons</div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+            <button style="width:100%; min-height:54px; border:0; border-radius:10px; background:#0E9F6E; color:#fff; font-family:Poppins,sans-serif; font-size:16px; font-weight:600; cursor:pointer;" style-hover="background:#0B855C">Je m'engage</button>
+            <button style="width:100%; min-height:54px; border:1.5px solid #0F2D52; border-radius:10px; background:transparent; color:#0F2D52; font-family:Poppins,sans-serif; font-size:16px; font-weight:600; cursor:pointer;" style-hover="background:#0F2D52; color:#fff">Signaler un prix</button>
+            <button style="width:100%; min-height:54px; border:1px solid #E4E8EF; border-radius:10px; background:#F5F7FA; color:#5B6577; font-family:Poppins,sans-serif; font-size:16px; font-weight:500; cursor:pointer;" style-hover="border-color:#C7CEDB">Voir la méthode</button>
+            <button disabled="{{ vrai }}" style="width:100%; min-height:54px; border:0; border-radius:10px; background:#E4E8EF; color:#9AA3B2; font-family:Poppins,sans-serif; font-size:16px; font-weight:600; cursor:not-allowed;">Envoyer — photo manquante</button>
+          </div>
+          <div style="display:flex; gap:9px; margin-top:14px; flex-wrap:wrap;">
+            <button style="min-height:44px; padding:0 16px; border:1px solid #E4E8EF; border-radius:999px; background:#fff; color:#0F2D52; font-size:14px; font-weight:600; cursor:pointer;" style-hover="border-color:#0E9F6E; color:#0E9F6E">Dakar</button>
+            <button style="min-height:44px; padding:0 16px; border:1.5px solid #0E9F6E; border-radius:999px; background:#E6F7F0; color:#0B7A55; font-size:14px; font-weight:700; cursor:pointer;">Thiès · détectée</button>
+            <button style="min-height:44px; padding:0 16px; border:1px solid #E4E8EF; border-radius:999px; background:#fff; color:#0F2D52; font-size:14px; font-weight:600; cursor:pointer;" style-hover="border-color:#0E9F6E; color:#0E9F6E">Kaolack</button>
+          </div>
+        </div>
+
+        <div style="border:1px solid #E4E8EF; border-radius:14px; background:#fff; padding:24px;">
+          <div style="font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A94A6;">Pastilles promotionnelles</div>
+          <div style="display:flex; gap:9px; flex-wrap:wrap; margin-top:16px;">
+            <sc-for list="{{ pastilles }}" as="p" hint-placeholder-count="4">
+              <span style="display:inline-flex; align-items:center; background:{{ p.bg }}; color:{{ p.fg }}; border-radius:6px; padding:8px 12px; font-family:Poppins,sans-serif; font-size:13px; font-weight:700; letter-spacing:.02em;">{{ p.label }}</span>
+            </sc-for>
+          </div>
+          <div style="margin-top:12px; font-size:12.5px; color:#8A94A6; line-height:1.5;">Angles à 6 px, texte en majuscules courtes, une seule pastille corail par carte.</div>
+          <div style="margin-top:22px; font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A94A6;">Statuts de relevé</div>
+          <div style="display:flex; gap:9px; flex-wrap:wrap; margin-top:14px;">
+            <sc-for list="{{ statuts }}" as="s" hint-placeholder-count="5">
+              <span style="display:inline-flex; align-items:center; gap:7px; border:1px solid {{ s.border }}; background:{{ s.bg }}; color:{{ s.fg }}; border-radius:999px; padding:8px 14px; font-size:13px; font-weight:600;">
+                <span style="width:7px; height:7px; border-radius:999px; background:{{ s.fg }}; display:block;"></span>{{ s.label }}
+              </span>
+            </sc-for>
+          </div>
+          <div style="margin-top:22px; font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A94A6;">Champs</div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:14px;">
+            <input placeholder="Rechercher un produit…" style="width:100%; min-height:52px; padding:0 16px; font-size:16px; font-family:inherit; border:1.5px solid #E4E8EF; border-radius:10px; background:#FBFCFE; color:#2E3440; outline:none;" style-focus="border-color:#0E9F6E; background:#fff" />
+            <div style="border:1.5px dashed #C7CEDB; border-radius:12px; background:#FBFCFE; padding:19px; text-align:center;">
+              <div style="font-size:14.5px; font-weight:600; color:#0F2D52;">Ajouter la photo · obligatoire</div>
+              <div style="margin-top:5px; font-size:12.5px; color:#8A94A6;">produit, étiquette, rayon ou ticket lisible</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="border:1px solid #E4E8EF; border-radius:14px; background:#fff; padding:24px;">
+          <div style="font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A94A6;">Bloc de chiffre</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;">
+            <sc-for list="{{ blocs }}" as="b" hint-placeholder-count="4">
+              <div style="border:1px solid #EEF1F6; border-radius:12px; background:#FBFCFE; padding:15px 16px;">
+                <div style="font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#8A94A6;">{{ b.label }}</div>
+                <div style="margin-top:7px; font-family:Poppins,sans-serif; font-size:28px; font-weight:700; letter-spacing:-.03em; color:{{ b.color }}; font-variant-numeric:tabular-nums;">{{ b.value }}</div>
+                <div style="margin-top:2px; font-size:12.5px; color:#5B6577; line-height:1.35;">{{ b.sub }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="margin-top:18px; font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8A94A6;">Jauge</div>
+          <div style="margin-top:13px;">
+            <div style="display:flex; justify-content:space-between; font-size:13.5px; color:#5B6577;"><span>Kaolack</span><span style="font-weight:700; color:#0F2D52;">2 530 F</span></div>
+            <div style="margin-top:7px; height:10px; background:#EEF1F6; border-radius:5px; overflow:hidden;"><div style="height:100%; width:79%; background:#D92B2B;"></div></div>
+            <div style="display:flex; justify-content:space-between; font-size:13.5px; color:#5B6577; margin-top:13px;"><span>Thiès</span><span style="font-weight:700; color:#0F2D52;">1 890 F</span></div>
+            <div style="margin-top:7px; height:10px; background:#EEF1F6; border-radius:5px; overflow:hidden;"><div style="height:100%; width:59%; background:#0E9F6E;"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:72px 0 0;">
+      <div style="font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#8A94A6;">05 · Application</div>
+      <h2 style="margin:12px 0 8px; font-family:Poppins,sans-serif; font-size:40px; font-weight:700; letter-spacing:-.03em;">La charte en situation</h2>
+      <p style="margin:0 0 30px; font-size:16.5px; line-height:1.6; color:#5B6577; max-width:660px;">Deux écrans du prototype redessinés : l'en-tête de campagne et la carte de relevé sur mobile.</p>
+
+      <div style="display:grid; grid-template-columns:minmax(0,1.5fr) minmax(280px,340px); gap:20px; align-items:start;">
+
+        <div style="border-radius:16px; overflow:hidden; background:#0F2D52; color:#fff;">
+          <div style="height:5px; background:linear-gradient(90deg,#0E9F6E 0%,#0E9F6E 46%,#FF5A36 46%,#FF5A36 76%,#D92B2B 76%,#D92B2B 100%);"></div>
+          <div style="padding:28px 30px 30px;">
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <span style="font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; background:{{ accentCampagne }}; border-radius:6px; padding:6px 11px; font-family:Poppins,sans-serif;">Campagne active</span>
+              <span style="font-size:13px; color:rgba(255,255,255,.6);">17 – 23 août · jour 4 sur 7</span>
+            </div>
+            <h3 style="margin:18px 0 6px; font-family:Poppins,sans-serif; font-size:32px; font-weight:700; letter-spacing:-.03em; line-height:1.15;">Café soluble instantané</h3>
+            <div style="font-size:15px; color:rgba(255,255,255,.62);">bocal 100 g · trois alternatives vérifiées</div>
+            <div style="display:flex; gap:34px; flex-wrap:wrap; margin-top:26px; align-items:flex-end;">
+              <div>
+                <div style="font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.5);">Prix médian observé</div>
+                <div style="margin-top:6px; font-family:Poppins,sans-serif; font-size:44px; font-weight:800; letter-spacing:-.04em; line-height:1; font-variant-numeric:tabular-nums;">2 330 F</div>
+              </div>
+              <div style="font-size:24px; color:rgba(255,255,255,.28); padding-bottom:10px;">→</div>
+              <div>
+                <div style="font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#5FE3B0;">Prix citoyen demandé</div>
+                <div style="margin-top:6px; font-family:Poppins,sans-serif; font-size:44px; font-weight:800; letter-spacing:-.04em; line-height:1; color:#5FE3B0; font-variant-numeric:tabular-nums;">1 900 F</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;">
+              <button style="flex:1; min-width:180px; min-height:54px; border:0; border-radius:10px; background:#0E9F6E; color:#fff; font-family:Poppins,sans-serif; font-size:16px; font-weight:600; cursor:pointer;" style-hover="background:#0B855C">Je m'engage</button>
+              <button style="flex:1; min-width:180px; min-height:54px; border:1.5px solid rgba(255,255,255,.35); border-radius:10px; background:transparent; color:#fff; font-family:Poppins,sans-serif; font-size:16px; font-weight:500; cursor:pointer;" style-hover="border-color:#fff">Voir les alternatives</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="border:1px solid #E4E8EF; border-radius:16px; background:#fff; padding:22px; box-shadow:0 8px 24px rgba(15,45,82,.08);">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px;">
+            <span style="font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#8A94A6;">Relevé SP-24810</span>
+            <span style="display:inline-flex; align-items:center; gap:6px; border:1px solid #FBD9A5; background:#FEF6E7; color:#96660A; border-radius:999px; padding:6px 11px; font-size:12px; font-weight:600;">
+              <span style="width:6px; height:6px; border-radius:999px; background:#96660A; display:block;"></span>En attente
+            </span>
+          </div>
+          <h3 style="margin:14px 0 3px; font-family:Poppins,sans-serif; font-size:20px; font-weight:600; letter-spacing:-.02em; line-height:1.3; color:#0F2D52;">Café soluble instantané</h3>
+          <div style="font-size:13.5px; color:#8A94A6;">bocal 100 g · Boutique Médina Baye</div>
+          <div style="margin-top:16px; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+            <span style="font-family:Poppins,sans-serif; font-size:42px; font-weight:800; letter-spacing:-.04em; line-height:1; color:#0F2D52; font-variant-numeric:tabular-nums;">2 900</span>
+            <span style="font-size:15px; font-weight:600; color:#8A94A6;">FCFA</span>
+            <span style="display:inline-flex; align-items:center; background:#D92B2B; color:#fff; border-radius:6px; padding:5px 9px; font-family:Poppins,sans-serif; font-size:12.5px; font-weight:700;">+ 53 %</span>
+          </div>
+          <div style="margin-top:6px; font-size:13.5px; color:#5B6577;">soit 29 000 F/kg · au-dessus du prix demandé</div>
+          <div style="margin-top:16px; border-radius:10px; height:110px; background:#F5F7FA; border:1px solid #EEF1F6; display:flex; align-items:center; justify-content:center;">
+            <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#8A94A6;">preuve photo</span>
+          </div>
+          <div style="margin-top:15px; font-size:13.5px; line-height:1.55; color:#3D4757;">« Le bocal est passé de 2 500 à 2 900 en une semaine. »</div>
+          <button style="width:100%; margin-top:18px; min-height:52px; border:0; border-radius:10px; background:#0E9F6E; color:#fff; font-family:Poppins,sans-serif; font-size:16px; font-weight:600; cursor:pointer;" style-hover="background:#0B855C">Valider ce relevé</button>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:72px 0 0;">
+      <div style="font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#8A94A6;">06 · Usage</div>
+      <h2 style="margin:12px 0 30px; font-family:Poppins,sans-serif; font-size:40px; font-weight:700; letter-spacing:-.03em;">Ce qui tient, ce qui casse</h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px;">
+        <div style="border:1px solid #BFE9D7; border-radius:14px; background:#F2FBF7; padding:24px 26px;">
+          <div style="font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#0B7A55;">À faire</div>
+          <div style="display:flex; flex-direction:column; gap:13px; margin-top:16px;">
+            <sc-for list="{{ aFaire }}" as="x" hint-placeholder-count="5">
+              <div style="display:flex; gap:11px;">
+                <span style="flex:0 0 15px; color:#0E9F6E; font-weight:700; line-height:1.5;">✓</span>
+                <span style="flex:1; font-size:14.5px; line-height:1.55; color:#255A46;">{{ x }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="border:1px solid #F5C8C0; border-radius:14px; background:#FEF4F2; padding:24px 26px;">
+          <div style="font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#D92B2B;">À éviter</div>
+          <div style="display:flex; flex-direction:column; gap:13px; margin-top:16px;">
+            <sc-for list="{{ aEviter }}" as="x" hint-placeholder-count="5">
+              <div style="display:flex; gap:11px;">
+                <span style="flex:0 0 15px; color:#D92B2B; font-weight:700; line-height:1.5;">✕</span>
+                <span style="flex:1; font-size:14.5px; line-height:1.55; color:#7A2A22;">{{ x }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer style="background:#0F2D52; color:rgba(255,255,255,.6);">
+    <div style="height:5px; background:linear-gradient(90deg,#0E9F6E 0%,#0E9F6E 46%,#FF5A36 46%,#FF5A36 76%,#D92B2B 76%,#D92B2B 100%);"></div>
+    <div style="max-width:1180px; margin:0 auto; padding:26px 40px; display:flex; gap:16px; justify-content:space-between; flex-wrap:wrap; font-size:13px;">
+      <span>Charte graphique {{ marque }} · v2 · Yombal&Co</span>
+      <span>Poppins + Inter · marine, émeraude, corail</span>
+    </div>
+  </footer>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280},&quot;marque&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Sama Panier&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;accentCampagne&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#FF5A36&quot;,&quot;options&quot;:[&quot;#FF5A36&quot;,&quot;#D92B2B&quot;,&quot;#0E9F6E&quot;,&quot;#0F2D52&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Palette&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      marque: this.props.marque ?? "Sama Panier",
+      accentCampagne: this.props.accentCampagne ?? "#FF5A36",
+      vrai: true,
+      principes: ["Un chiffre dominant par écran", "Une seule action émeraude", "Cible tactile ≥ 52 px", "Le corail en pastille, jamais en fond"],
+      palette: [
+        { nom: "Marine", hex: "#0F2D52", usage: "Couleur principale. En-têtes, texte de titre, fonds structurants." },
+        { nom: "Marine profond", hex: "#0A1F3C", usage: "État pressé, pied de page, superposition sur le marine." },
+        { nom: "Émeraude", hex: "#0E9F6E", usage: "Action, inscription, économie réalisée, validation." },
+        { nom: "Menthe", hex: "#E6F7F0", usage: "Fond des blocs positifs et des pilules sélectionnées." },
+        { nom: "Corail", hex: "#FF5A36", usage: "Pastilles promotionnelles, tags « ON STOCKE », mise en avant d'un rabais." },
+        { nom: "Rouge rabais", hex: "#D92B2B", usage: "Écart fort au prix demandé, alerte, hausse constatée." }
+      ],
+      neutres: [
+        { hex: "#FFFFFF", nom: "Carte" }, { hex: "#F5F7FA", nom: "Fond de page" },
+        { hex: "#E4E8EF", nom: "Bordure" }, { hex: "#8A94A6", nom: "Texte tertiaire" },
+        { hex: "#2E3440", nom: "Anthracite" }
+      ],
+      semantique: [
+        { hex: "#0E9F6E", txt: "Au prix demandé ou en dessous" },
+        { hex: "#FF5A36", txt: "Au-dessus, écart inférieur à 15 %" },
+        { hex: "#D92B2B", txt: "Au-dessus, écart de 15 % ou plus" },
+        { hex: "#C7CEDB", txt: "Échantillon insuffisant — aucun agrégat publié" }
+      ],
+      echelle: [
+        { nom: "Titre de page", specs: "Poppins 700 · 70/72 · -3,5 %", font: "Poppins,sans-serif", size: "48px", weight: "700", ls: "-.035em", tt: "none", exemple: "Payer le juste prix" },
+        { nom: "Titre de section", specs: "Poppins 700 · 40/44", font: "Poppins,sans-serif", size: "33px", weight: "700", ls: "-.03em", tt: "none", exemple: "Observatoire des prix" },
+        { nom: "Chiffre dominant", specs: "Poppins 800 · tabulaire", font: "Poppins,sans-serif", size: "38px", weight: "800", ls: "-.04em", tt: "none", exemple: "2 330 FCFA" },
+        { nom: "Sous-titre", specs: "Inter 600 · 20/30", font: "Inter,sans-serif", size: "20px", weight: "600", ls: "-.01em", tt: "none", exemple: "Sept jours pour ramener le bocal à 1 900 F" },
+        { nom: "Corps", specs: "Inter 400 · 16,5/26", font: "Inter,sans-serif", size: "16.5px", weight: "400", ls: "0", tt: "none", exemple: "Aucun relevé n'est publié sans vérification humaine." },
+        { nom: "Petit", specs: "Inter 400 · 13,5/20", font: "Inter,sans-serif", size: "13.5px", weight: "400", ls: "0", tt: "none", exemple: "25 relevés vérifiés sur 30 jours · trois communes" },
+        { nom: "Étiquette", specs: "Inter 700 · 11,5 · +12 %", font: "Inter,sans-serif", size: "11.5px", weight: "700", ls: ".12em", tt: "uppercase", exemple: "Prix citoyen demandé" }
+      ],
+      redaction: [
+        "Le chiffre d'abord, l'explication après.",
+        "Phrases courtes, verbe actif, pas de jargon statistique dans les écrans publics.",
+        "Toujours nommer l'échantillon et la période à côté d'une médiane.",
+        "Jamais d'accusation : on décrit un prix constaté, pas une intention.",
+        "Français d'abord, wolof en second sur les supports de mobilisation."
+      ],
+      rayons: [
+        { v: "6px", nom: "Pastille" }, { v: "10px", nom: "Bouton, champ" },
+        { v: "14px", nom: "Carte" }, { v: "999px", nom: "Pilule" }
+      ],
+      ombres: [
+        { v: "none", nom: "Plat", usage: "Cartes dans une grille" },
+        { v: "0 1px 3px rgba(15,45,82,.07)", nom: "Léger", usage: "Carte détachée" },
+        { v: "0 8px 24px rgba(15,45,82,.10)", nom: "Flottant", usage: "Modale, carte mobile" }
+      ],
+      espacements: [
+        { v: "4px", nom: "Interne serré" }, { v: "8px", nom: "Étiquette / valeur" },
+        { v: "16px", nom: "Entre champs" }, { v: "24px", nom: "Padding de carte" },
+        { v: "72px", nom: "Entre sections" }
+      ],
+      pastilles: [
+        { label: "− 18 %", bg: "#FF5A36", fg: "#FFFFFF" },
+        { label: "ON STOCKE", bg: "#0F2D52", fg: "#FFFFFF" },
+        { label: "MEILLEUR PRIX", bg: "#E6F7F0", fg: "#0B7A55" },
+        { label: "HAUSSE + 53 %", bg: "#D92B2B", fg: "#FFFFFF" }
+      ],
+      statuts: [
+        { label: "Vérifié", bg: "#E6F7F0", border: "#BFE9D7", fg: "#0B7A55" },
+        { label: "En attente", bg: "#FEF6E7", border: "#FBD9A5", fg: "#96660A" },
+        { label: "À compléter", bg: "#FEF6E7", border: "#FBD9A5", fg: "#96660A" },
+        { label: "Rejeté", bg: "#FEF0EE", border: "#F5C8C0", fg: "#D92B2B" },
+        { label: "Contesté", bg: "#F5F7FA", border: "#E4E8EF", fg: "#5B6577" }
+      ],
+      blocs: [
+        { label: "Je m'engage", value: "3 184", sub: "intention déclarée", color: "#0F2D52" },
+        { label: "J'ai participé", value: "1 946", sub: "déclaré après J7", color: "#0E9F6E" },
+        { label: "Écart au prix demandé", value: "+ 23 %", sub: "430 FCFA", color: "#D92B2B" },
+        { label: "Commerces au seuil", value: "7", sub: "vérifiés cette semaine", color: "#0E9F6E" }
+      ],
+      aFaire: [
+        "Un seul bouton émeraude par écran, à l'endroit où le pouce arrive.",
+        "Le prix normalisé au kilo ou au litre sous le prix affiché.",
+        "L'échantillon et la période collés à chaque médiane.",
+        "Le rabais en pastille corail à côté du chiffre, pas à sa place.",
+        "Contraste minimum 4,5:1 — le corail ne porte que du texte blanc en gras."
+      ],
+      aEviter: [
+        "Un fond corail ou rouge sur une section entière.",
+        "Deux chiffres dominants en concurrence sur le même écran.",
+        "Un dégradé, une ombre colorée, un aplat décoratif.",
+        "L'émeraude sur autre chose qu'une action ou une économie.",
+        "Le gris de fond derrière un autre gris : le blanc porte le contenu."
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

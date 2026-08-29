@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300..800;1,400&amp;display=swap" rel="stylesheet">
+<style>
+  html, body { margin:0; padding:0; background:#0d1526; }
+  * { box-sizing:border-box; }
+  a { color:#0f8a6a; text-decoration:none; }
+  a:hover { color:#14213d; }
+</style>
+</helmet>
+<x-import component-from-global-scope="deck-stage" from="./deck-stage.js" width="1920" height="1080" hint-size="100%,100%" data-uneditable="">
+
+  <section data-label="Titre" data-screen-label="01" data-speaker-notes="Poser le cadre : ce n'est pas une maquette, c'est un prototype fonctionnel. Tout ce qu'on va voir tourne avec des données de démonstration sur trois communes pilotes." style="display:flex; flex-direction:column; justify-content:center; padding:120px 110px 100px; background:#14213d; color:#fff; font-family:'Public Sans',Helvetica,Arial,sans-serif;">
+    <div style="font-size:26px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.55);">Preuve de concept · août 2026</div>
+    <h1 style="margin:44px 0 0; font-size:104px; font-weight:800; letter-spacing:-.035em; line-height:1.02; max-width:1400px;">NomApp</h1>
+    <p style="margin:28px 0 0; font-size:46px; font-weight:400; line-height:1.3; color:rgba(255,255,255,.86); max-width:1250px; text-wrap:pretty;">Plateforme citoyenne de suivi des prix et de lutte contre la vie chère au Sénégal</p>
+    <div style="margin-top:auto; display:flex; gap:56px; align-items:baseline; font-size:26px; color:rgba(255,255,255,.6);">
+      <span>Prototype fonctionnel</span>
+      <span>3 communes pilotes · 8 produits</span>
+      
+    </div>
+  </section>
+
+  <section data-label="Le constat" data-screen-label="02" data-speaker-notes="L'inflation officielle est basse, le sentiment de vie chère est fort. L'écart s'explique par le non-respect des plafonds, l'hétérogénéité territoriale et l'absence de données à la maille communale." style="display:flex; flex-direction:column; padding:100px 110px 80px; background:#fbfaf8; color:#14213d; font-family:'Public Sans',Helvetica,Arial,sans-serif;">
+    <div style="font-size:24px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8a8577;">Le constat</div>
+    <h2 style="margin:26px 0 0; font-size:64px; font-weight:800; letter-spacing:-.03em; line-height:1.1; max-width:1400px;">L'inflation mesurée est basse, le vécu ne l'est pas</h2>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:56px; margin-top:80px;">
+      <div>
+        <div style="font-size:92px; font-weight:800; letter-spacing:-.04em; color:#14213d; line-height:1;">1 %</div>
+        <div style="margin-top:18px; font-size:32px; line-height:1.35; color:#4a4a44;">d'inflation en glissement annuel mesurée par l'ANSD à mi-2026</div>
+      </div>
+      <div>
+        <div style="font-size:92px; font-weight:800; letter-spacing:-.04em; color:#b4342a; line-height:1;">20–40 %</div>
+        <div style="margin-top:18px; font-size:32px; line-height:1.35; color:#4a4a44;">d'écart possible sur un même produit entre Dakar et une commune de l'intérieur</div>
+      </div>
+      <div>
+        <div style="font-size:92px; font-weight:800; letter-spacing:-.04em; color:#14213d; line-height:1;">0</div>
+        <div style="margin-top:18px; font-size:32px; line-height:1.35; color:#4a4a44;">source ouverte, continue et géolocalisée à la maille de la commune</div>
+      </div>
+    </div>
+    <p style="margin-top:auto; margin-bottom:0; font-size:28px; color:#6f6a5e; max-width:1300px;">Les prix plafonds existent depuis juin 2024. Personne ne mesure, commune par commune, s'ils sont respectés.</p>
+  </section>
+
+  <section data-label="La réponse" data-screen-label="03" data-speaker-notes="Trois piliers indissociables. Le POC en démontre les trois, connectés entre eux." style="display:flex; flex-direction:column; padding:100px 110px 80px; background:#fbfaf8; color:#14213d; font-family:'Public Sans',Helvetica,Arial,sans-serif;">
+    <div style="font-size:24px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8a8577;">La proposition</div>
+    <h2 style="margin:26px 0 0; font-size:64px; font-weight:800; letter-spacing:-.03em; line-height:1.1;">Collecter, éclairer, mobiliser</h2>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:40px; margin-top:76px;">
+      <div style="background:#fff; border:1px solid #e6e2da; border-radius:18px; padding:44px 40px;">
+        <div style="font-size:26px; font-weight:800; color:#0f8a6a; letter-spacing:.08em;">01</div>
+        <h3 style="margin:20px 0 0; font-size:44px; font-weight:750; letter-spacing:-.02em;">Collecter</h3>
+        <p style="margin:20px 0 0; font-size:30px; line-height:1.4; color:#4a4a44;">Tout citoyen remonte un prix constaté en moins de 60 secondes, photo à l'appui, dans sa commune.</p>
+      </div>
+      <div style="background:#fff; border:1px solid #e6e2da; border-radius:18px; padding:44px 40px;">
+        <div style="font-size:26px; font-weight:800; color:#0f8a6a; letter-spacing:.08em;">02</div>
+        <h3 style="margin:20px 0 0; font-size:44px; font-weight:750; letter-spacing:-.02em;">Éclairer</h3>
+        <p style="margin:20px 0 0; font-size:30px; line-height:1.4; color:#4a4a44;">Les relevés deviennent des médianes et des écarts au prix homologué, par commune et par produit.</p>
+      </div>
+      <div style="background:#fff; border:1px solid #e6e2da; border-radius:18px; padding:44px 40px;">
+        <div style="font-size:26px; font-weight:800; color:#0f8a6a; letter-spacing:.08em;">03</div>
+        <h3 style="margin:20px 0 0; font-size:44px; font-weight:750; letter-spacing:-.02em;">Mobiliser</h3>
+        <p style="margin:20px 0 0; font-size:30px; line-height:1.4; color:#4a4a44;">Des campagnes de consommation citoyenne adossées à la donnée, avec objectif et bilan d'impact.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-label="Périmètre du POC" data-screen-label="04" data-speaker-notes="Ce que le prototype prouve, et ce qu'il ne prétend pas prouver. Insister : la chaîne est réellement connectée, un relevé envoyé déplace les médianes." style="display:flex; gap:80px; padding:100px 110px 80px; background:#14213d; color:#fff; font-family:'Public Sans',Helvetica,Arial,sans-serif;">
+    <div style="flex:1; display:flex; flex-direction:column;">
+      <div style="font-size:24px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.55);">Périmètre testé</div>
+      <h2 style="margin:26px 0 0; font-size:60px; font-weight:800; letter-spacing:-.03em; line-height:1.12;">Une chaîne complète, en version simplifiée</h2>
+      <p style="margin:34px 0 0; font-size:32px; line-height:1.45; color:rgba(255,255,255,.82);">Quatre écrans, un même jeu de données : 3 communes pilotes, 8 produits dont 7 homologués, 224 relevés de démonstration.</p>
+      <p style="margin:28px 0 0; font-size:30px; line-height:1.45; color:rgba(255,255,255,.68);">Un relevé envoyé dans le prototype entre réellement en file de modération, puis déplace les médianes du tableau de bord une fois validé.</p>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; gap:22px; justify-content:center;">
+      <div style="display:flex; align-items:center; gap:26px; background:rgba(255,255,255,.07); border-radius:14px; padding:28px 32px;">
+        <span style="font-size:24px; font-weight:800; color:#e8b400; letter-spacing:.08em; min-width:42px;">01</span>
+        <span style="font-size:34px; font-weight:650;">Relevé citoyen en 4 écrans</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:26px; background:rgba(255,255,255,.07); border-radius:14px; padding:28px 32px;">
+        <span style="font-size:24px; font-weight:800; color:#e8b400; letter-spacing:.08em; min-width:42px;">02</span>
+        <span style="font-size:34px; font-weight:650;">Score de confiance et aiguillage</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:26px; background:rgba(255,255,255,.07); border-radius:14px; padding:28px 32px;">
+        <span style="font-size:24px; font-weight:800; color:#e8b400; letter-spacing:.08em; min-width:42px;">03</span>
+        <span style="font-size:34px; font-weight:650;">File de modération priorisée</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:26px; background:rgba(255,255,255,.07); border-radius:14px; padding:28px 32px;">
+        <span style="font-size:24px; font-weight:800; color:#e8b400; letter-spacing:.08em; min-width:42px;">04</span>
+        <span style="font-size:34px; font-weight:650;">Tableau de bord public</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:26px; background:rgba(255,255,255,.07); border-radius:14px; padding:28px 32px;">
+        <span style="font-size:24px; font-weight:800; color:#e8b400; letter-spacing:.08em; min-width:42px;">05</span>
+        <span style="font-size:34px; font-weight:650;">Campagne adossée aux données</span>
+      </div>
+    </div>
+  </section>
+
+  <section data-label="Écran · Relevé" data-screen-label="05" data-speaker-notes="Quatre écrans courts : produit, prix, lieu, preuve. Le référentiel est fermé pour préserver la comparabilité. Le prix homologué est affiché comme repère pendant la saisie. Chrono visible à l'écran pendant la démo." style="display:flex; flex-direction:column; padding:90px 110px 70px; background:#fbfaf8; color:#14213d; font-family:'Public Sans',Helvetica,Arial,sans-serif;">
+    <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:50px;">
+      <div>
+        <div style="font-size:24px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8a8577;">Écran 1 · Contribuer</div>
+        <h2 style="margin:22px 0 0; font-size:58px; font-weight:800; letter-spacing:-.03em; line-height:1.1;">Relever un prix en quatre écrans</h2>
+      </div>
+      <p style="margin:0; max-width:620px; font-size:28px; line-height:1.45; color:#6f6a5e;">Produit choisi dans un référentiel fermé, prix homologué affiché comme repère, commune préremplie par géolocalisation.</p>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:48px; margin-top:44px; align-items:start;">
+      <div>
+        <img src="ecrans/flow-produit.png" alt="Écran de choix du produit dans le référentiel" style="display:block; max-width:100%; max-height:600px; width:auto; margin:0 auto; border:1px solid #e6e2da; border-radius:14px; box-shadow:0 8px 28px rgba(20,33,61,.08);">
+        <div style="margin-top:20px; font-size:26px; color:#6f6a5e; text-align:center;">Étape 1 — référentiel fermé, plafond visible dès la liste</div>
+      </div>
+      <div>
+        <img src="ecrans/flow-prix.png" alt="Écran de saisie du prix" style="display:block; max-width:100%; max-height:600px; width:auto; margin:0 auto; border:1px solid #e6e2da; border-radius:14px; box-shadow:0 8px 28px rgba(20,33,61,.08);">
+        <div style="margin-top:20px; font-size:26px; color:#6f6a5e; text-align:center;">Étape 2 — pavé numérique, plafond en repère</div>
+      </div>
+    </div>
+  </section>
+
+  <section data-label="Écran · Retour contributeur" data-screen-label="06" data-speaker-notes="C'est le point de rétention : le contributeur reçoit immédiatement une information qu'il ne pouvait pas obtenir seul. Le score de confiance est détaillé, ce qui rend le circuit de validation compréhensible." style="display:flex; gap:70px; padding:90px 110px 70px; background:#fbfaf8; color:#14213d; font-family:'Public Sans',Helvetica,Arial,sans-serif;">
+    <div style="flex:0 0 640px; display:flex; flex-direction:column;">
+      <div style="font-size:24px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8a8577;">Écran 2 · Retour immédiat</div>
+      <h2 style="margin:22px 0 0; font-size:58px; font-weight:800; letter-spacing:-.03em; line-height:1.1;">« Ce prix est 27 % au-dessus de la médiane de Thiès »</h2>
+      <p style="margin:34px 0 0; font-size:31px; line-height:1.45; color:#4a4a44;">Le contributeur repart avec une information utile, pas avec un remerciement. C'est ce qui soutient la contribution dans le temps.</p>
+      <div style="margin-top:44px; border-top:1px solid #e6e2da; padding-top:32px;">
+        <div style="font-size:26px; color:#6f6a5e; line-height:1.5;">Le score de confiance combine photo, cohérence statistique, réputation, cohérence géographique et anti-doublon. Au-dessus du seuil : publication automatique. En dessous : modération humaine.</div>
+      </div>
+    </div>
+    <div style="flex:1; display:flex; align-items:center;">
+      <img src="ecrans/confirmation.png" alt="Écran de confirmation avec score de confiance" style="display:block; max-width:100%; max-height:700px; width:auto; margin:0 auto; border:1px solid #e6e2da; border-radius:14px; box-shadow:0 8px 28px rgba(20,33,61,.08);">
+    </div>
+  </section>
+
+  <section data-label="Écran · Modération" data-screen-label="07" data-speaker-notes="L'automatisme filtre et priorise, l'humain tranche. File triée par score croissant, cas le plus douteux en premier, raccourcis clavier, motifs de rejet préenregistrés, tout est journalisé." style="display:flex; flex-direction:column; padding:90px 110px 70px; background:#fbfaf8; color:#14213d; font-family:'Public Sans',Helvetica,Arial,sans-serif;">
+    <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:50px;">
+      <div>
+        <div style="font-size:24px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8a8577;">Écran 3 · Modération</div>
+        <h2 style="margin:22px 0 0; font-size:58px; font-weight:800; letter-spacing:-.03em; line-height:1.1;">L'automatisme priorise, l'humain tranche</h2>
+      </div>
+      <p style="margin:0; max-width:660px; font-size:28px; line-height:1.45; color:#6f6a5e;">File triée par score croissant, détail des cinq critères, raccourcis clavier, motifs de rejet préenregistrés. Objectif : 50 relevés en moins de 30 minutes.</p>
+    </div>
+    <div style="margin-top:46px; display:flex; justify-content:center;">
+      <img src="ecrans/moderation.png" alt="File de modération et détail d'un relevé" style="display:block; max-width:1500px; max-height:620px; width:auto; border:1px solid #e6e2da; border-radius:14px; box-shadow:0 8px 28px rgba(20,33,61,.08);">
+    </div>
+  </section>
+
+  <section data-label="Écran · Tableau de bord" data-screen-label="08" data-speaker-notes="Indicateur phare : le taux de respect des prix homologués. Médiane et non moyenne. Aucun agrégat publié sous cinq relevés validés — la mention « données insuffisantes » s'affiche, c'est visible dans le tableau." style="display:flex; gap:70px; padding:90px 110px 70px; background:#fbfaf8; color:#14213d; font-family:'Public Sans',Helvetica,Arial,sans-serif;">
+    <div style="flex:0 0 620px; display:flex; flex-direction:column;">
+      <div style="font-size:24px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8a8577;">Écran 4 · Tableau de bord public</div>
+      <h2 style="margin:22px 0 0; font-size:58px; font-weight:800; letter-spacing:-.03em; line-height:1.1;">Le taux de respect des prix homologués, par commune</h2>
+      <p style="margin:34px 0 0; font-size:31px; line-height:1.45; color:#4a4a44;">Un indicateur unique en tête de page, puis le détail par commune et par produit : médiane constatée, écart au plafond, nombre de relevés.</p>
+      <div style="margin-top:auto; border-top:1px solid #e6e2da; padding-top:32px;">
+        <div style="font-size:26px; color:#6f6a5e; line-height:1.5;">Médiane et non moyenne. Aucun agrégat n'est publié sous cinq relevés validés de contributeurs distincts : la mention « données insuffisantes » s'affiche à la place.</div>
+      </div>
+    </div>
+    <div style="flex:1; display:flex; align-items:center; justify-content:center;">
+      <img src="ecrans/dashboard.png" alt="Tableau de bord public : indicateurs, respect par commune et médianes par produit" style="display:block; max-width:100%; max-height:830px; width:auto; border:1px solid #e6e2da; border-radius:14px; box-shadow:0 8px 28px rgba(20,33,61,.08);">
+    </div>
+  </section>
+
+  <section data-label="Écran · Campagne" data-screen-label="09" data-speaker-notes="La campagne ne s'ouvre pas sur un slogan mais sur un bloc « Les faits » généré depuis les relevés. Elle cible un produit et une pratique tarifaire, jamais un commerçant identifiable. Droit de réponse sous cinq jours ouvrés." style="display:flex; gap:70px; padding:90px 110px 70px; background:#fbfaf8; color:#14213d; font-family:'Public Sans',Helvetica,Arial,sans-serif;">
+    <div style="flex:0 0 620px; display:flex; flex-direction:column;">
+      <div style="font-size:24px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8a8577;">Écran 5 · Campagne</div>
+      <h2 style="margin:22px 0 0; font-size:58px; font-weight:800; letter-spacing:-.03em; line-height:1.1;">Une mobilisation qui commence par les faits</h2>
+      <p style="margin:34px 0 0; font-size:31px; line-height:1.45; color:#4a4a44;">Le bloc « Les faits » est généré depuis les relevés : médiane constatée, prix homologué, écart, volume de preuve. Le suivi d'impact compare le prix médian avant et pendant la campagne.</p>
+      <div style="margin-top:auto; border-left:0; padding-top:32px; border-top:1px solid #e6e2da;">
+        <div style="font-size:26px; color:#6f6a5e; line-height:1.5;">Une campagne cible un produit et une pratique tarifaire, jamais un commerçant identifiable. Droit de réponse publié sous cinq jours ouvrés.</div>
+      </div>
+    </div>
+    <div style="flex:1; display:flex; align-items:center;">
+      <img src="ecrans/campagne.png" alt="Page de campagne : bloc Les faits et courbe d'impact" style="display:block; max-width:100%; max-height:780px; width:auto; margin:0 auto; border:1px solid #e6e2da; border-radius:14px; box-shadow:0 8px 28px rgba(20,33,61,.08);">
+    </div>
+  </section>
+
+  <section data-label="Limites du POC" data-screen-label="10" data-speaker-notes="Dire clairement ce qui n'est pas dans le prototype, pour éviter les malentendus au moment du chiffrage." style="display:flex; flex-direction:column; padding:100px 110px 80px; background:#fbfaf8; color:#14213d; font-family:'Public Sans',Helvetica,Arial,sans-serif;">
+    <div style="font-size:24px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8a8577;">Limites assumées</div>
+    <h2 style="margin:26px 0 0; font-size:64px; font-weight:800; letter-spacing:-.03em; line-height:1.1;">Ce que le prototype ne fait pas encore</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:36px 70px; margin-top:70px; font-size:32px; line-height:1.4; color:#4a4a44;">
+      <div style="border-top:2px solid #e6e2da; padding-top:26px;">Pas de fond de carte : la choroplèthe communale demande des données géographiques réelles.</div>
+      <div style="border-top:2px solid #e6e2da; padding-top:26px;">Pas de compte, d'OTP SMS ni de rôles : un seul utilisateur de démonstration.</div>
+      <div style="border-top:2px solid #e6e2da; padding-top:26px;">Pas de photo réelle ni d'ingestion média : le traitement EXIF et le hachage sont simulés.</div>
+      <div style="border-top:2px solid #e6e2da; padding-top:26px;">Pas de génération PDF, d'export CSV ni de notifications : boutons présents, sortie non produite.</div>
+      <div style="border-top:2px solid #e6e2da; padding-top:26px;">Pas de mode hors ligne : la file locale et le Background Sync relèvent du lot 1.</div>
+      <div style="border-top:2px solid #e6e2da; padding-top:26px;">Données de démonstration, non opposables : aucun chiffre affiché n'est un relevé terrain.</div>
+    </div>
+  </section>
+
+  <section data-label="Suite du projet" data-screen-label="11" data-speaker-notes="Rappeler le lotissement : 19 semaines, quatre lots après le cadrage. Le POC couvre visuellement les lots 1 à 3 mais ne les remplace pas." style="display:flex; flex-direction:column; padding:100px 110px 80px; background:#14213d; color:#fff; font-family:'Public Sans',Helvetica,Arial,sans-serif;">
+    <div style="font-size:24px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.55);">Suite</div>
+    <h2 style="margin:26px 0 0; font-size:64px; font-weight:800; letter-spacing:-.03em; line-height:1.1;">Du prototype à la version 1 : 19 semaines</h2>
+    <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:26px; margin-top:78px;">
+      <div style="background:rgba(255,255,255,.07); border-radius:14px; padding:32px 28px;">
+        <div style="font-size:24px; font-weight:800; color:#e8b400; letter-spacing:.08em;">LOT 0 · 3 SEM.</div>
+        <div style="margin-top:18px; font-size:30px; font-weight:650; line-height:1.3;">Cadrage, référentiels, dossier CDP</div>
+      </div>
+      <div style="background:rgba(255,255,255,.07); border-radius:14px; padding:32px 28px;">
+        <div style="font-size:24px; font-weight:800; color:#e8b400; letter-spacing:.08em;">LOT 1 · 5 SEM.</div>
+        <div style="margin-top:18px; font-size:30px; font-weight:650; line-height:1.3;">Socle, comptes, contribution hors ligne</div>
+      </div>
+      <div style="background:rgba(255,255,255,.07); border-radius:14px; padding:32px 28px;">
+        <div style="font-size:24px; font-weight:800; color:#e8b400; letter-spacing:.08em;">LOT 2 · 4 SEM.</div>
+        <div style="margin-top:18px; font-size:30px; font-weight:650; line-height:1.3;">Modération et tableaux de bord</div>
+      </div>
+      <div style="background:rgba(255,255,255,.07); border-radius:14px; padding:32px 28px;">
+        <div style="font-size:24px; font-weight:800; color:#e8b400; letter-spacing:.08em;">LOT 3 · 4 SEM.</div>
+        <div style="margin-top:18px; font-size:30px; font-weight:650; line-height:1.3;">Campagnes, rapports, alertes</div>
+      </div>
+      <div style="background:rgba(255,255,255,.07); border-radius:14px; padding:32px 28px;">
+        <div style="font-size:24px; font-weight:800; color:#e8b400; letter-spacing:.08em;">LOT 4 · 3 SEM.</div>
+        <div style="margin-top:18px; font-size:30px; font-weight:650; line-height:1.3;">Recette, sécurisation, lancement</div>
+      </div>
+    </div>
+    <div style="margin-top:auto; display:flex; gap:80px; align-items:baseline;">
+      <div>
+        
+        
+      </div>
+      <div>
+        
+        
+      </div>
+    </div>
+  </section>
+
+  <section data-label="Décisions" data-screen-label="12" data-speaker-notes="Clore sur ce qui bloque le démarrage : ce sont des décisions de maîtrise d'ouvrage, pas des questions techniques. Proposer une date d'atelier de cadrage." style="display:flex; flex-direction:column; padding:100px 110px 80px; background:#fbfaf8; color:#14213d; font-family:'Public Sans',Helvetica,Arial,sans-serif;">
+    <div style="font-size:24px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8a8577;">Décisions attendues</div>
+    <h2 style="margin:26px 0 0; font-size:64px; font-weight:800; letter-spacing:-.03em; line-height:1.1;">Quatre arbitrages avant le cadrage</h2>
+    <div style="display:flex; flex-direction:column; gap:28px; margin-top:70px;">
+      <div style="display:flex; gap:36px; align-items:baseline; background:#fff; border:1px solid #e6e2da; border-radius:16px; padding:34px 40px;">
+        <span style="font-size:28px; font-weight:800; color:#0f8a6a; min-width:60px;">Q1</span>
+        <span style="font-size:34px; font-weight:650; line-height:1.35;">Quelle structure porte juridiquement le projet et assume la responsabilité éditoriale ?</span>
+      </div>
+      <div style="display:flex; gap:36px; align-items:baseline; background:#fff; border:1px solid #e6e2da; border-radius:16px; padding:34px 40px;">
+        <span style="font-size:28px; font-weight:800; color:#0f8a6a; min-width:60px;">Q2</span>
+        <span style="font-size:34px; font-weight:650; line-height:1.35;">Le nom des points de vente est-il public ou réservé aux modérateurs ?</span>
+      </div>
+      <div style="display:flex; gap:36px; align-items:baseline; background:#fff; border:1px solid #e6e2da; border-radius:16px; padding:34px 40px;">
+        <span style="font-size:28px; font-weight:800; color:#0f8a6a; min-width:60px;">Q3</span>
+        <span style="font-size:34px; font-weight:650; line-height:1.35;">Hébergement au Sénégal ou en Europe pour la v1 ?</span>
+      </div>
+      <div style="display:flex; gap:36px; align-items:baseline; background:#fff; border:1px solid #e6e2da; border-radius:16px; padding:34px 40px;">
+        <span style="font-size:28px; font-weight:800; color:#0f8a6a; min-width:60px;">Q4</span>
+        <span style="font-size:34px; font-weight:650; line-height:1.35;">Quelles communes retenir pour l'amorçage, et avec quels relais associatifs ?</span>
+      </div>
+    </div>
+  </section>
+
+</x-import>
+
+</x-dc>
+</body>
+</html>

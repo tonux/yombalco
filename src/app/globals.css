@@ -1,0 +1,167 @@
+/* ===========================================================================
+   Charte 30JPLJP — source unique de l'identité.
+   Changer de charte revient à remplacer les valeurs de ce bloc : aucun
+   composant ne code une couleur en dur.
+   =========================================================================== */
+:root {
+  /* Couleurs de marque */
+  --vert: #00783a;            /* action, engagement, prix au niveau demandé */
+  --vert-fonce: #00602e;
+  --vert-tres-clair: #f1f8f3;
+  --vert-bordure: #b8dcc4;
+
+  --jaune: #f8c000;           /* campagne, mobilisation — ne porte que du noir */
+  --jaune-fonce: #e0ac00;
+  --jaune-clair: #fef8e3;
+  --jaune-bordure: #f2de9c;
+  --jaune-texte: #8a6a00;
+
+  --rouge: #e00810;           /* hausse constatée, écart au-dessus du seuil */
+  --rouge-fonce: #b3060c;
+  --rouge-clair: #fdf2f2;
+  --rouge-bordure: #f3c4c5;
+
+  --noir: #0a0a0a;            /* structure, contour, titres */
+
+  /* Neutres */
+  --carte: #ffffff;
+  --fond: #f4f5f4;
+  --bordure: #e2e4e1;
+  --bordure-claire: #eeefed;
+  --gris-clair: #c6c9c3;
+  --tertiaire: #8a8d87;
+  --texte-3: #54574f;
+  --texte-2: #3a3d37;
+  --texte: #1c1c1a;
+  --desactive-fond: #d6d8d4;
+  --desactive-texte: #a2a59f;
+  --champ-fond: #fbfcfb;
+
+  /* Typographie */
+  --font-titre: "Poppins";
+  --font-corps: "Inter";
+
+  /* Formes — « contour noir, angles francs ». Le logo est cerné de noir :
+     l'interface reprend ce trait sur les éléments porteurs, et une seule
+     échelle de rayons court de la carte à la pastille. */
+  --trait: 2px;        /* boutons, pastilles, blocs de chiffre */
+  --trait-fin: 1.5px;  /* cartes, jauges, lignes de choix */
+  --r-carte: 14px;
+  --r-bloc: 12px;
+  --r-bouton: 10px;
+  --r-pastille: 6px;
+
+  /* Le drapeau du panier : vert 40 %, jaune 34 %, rouge 26 %. */
+  --ruban: linear-gradient(
+    90deg,
+    var(--vert) 0 40%,
+    var(--jaune) 40% 74%,
+    var(--rouge) 74% 100%
+  );
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--fond);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: var(--vert);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--noir);
+  text-decoration: underline;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* « Un contour noir sur les éléments porteurs » : le contour signe la marque.
+   Porteurs veut dire les boutons d'action et les pastilles — pas les lignes
+   d'une liste, qu'un trait noir alourdirait. Celles-ci sont exclues de la
+   règle pour garder leur contour de sélection.
+   Les styles de la maquette étant en ligne, la règle a besoin de !important. */
+.charte button:not(.poc-ligne):not(.poc-liste):not(.poc-preuve) {
+  border: var(--trait) solid var(--noir) !important;
+}
+
+/* Les boutons d'action portent le titre, comme le logo. */
+.charte button {
+  font-family: var(--font-titre), var(--font-corps), Helvetica, Arial,
+    sans-serif;
+}
+
+/* Sauf ceux qui portent du contenu : une ligne de liste reste en Inter. */
+.charte button.poc-ligne,
+.charte button.poc-liste,
+.charte button.poc-motif,
+.charte button.poc-preuve {
+  font-family: var(--font-corps), Helvetica, Arial, sans-serif;
+}
+
+.charte button.poc-sur-noir {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+.charte button.poc-liste {
+  border: 0 !important;
+  border-bottom: 1px solid var(--bordure-claire) !important;
+}
+
+.charte button:disabled:not(.poc-ligne) {
+  border-color: var(--desactive-fond) !important;
+}
+
+/* Champs : contour épais au repos, vert à la saisie. */
+.charte input:focus,
+.charte textarea:focus {
+  border-color: var(--vert) !important;
+  background: var(--carte) !important;
+}
+
+@keyframes spIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* survols */
+.poc-ligne:hover {
+  background: var(--vert-tres-clair) !important;
+}
+
+.poc-touche:hover {
+  background: var(--bordure-claire) !important;
+}
+
+.poc-motif:hover {
+  color: var(--rouge) !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--vert);
+  outline-offset: 2px;
+}

@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300..800;1,400&display=swap" rel="stylesheet">
+<style>
+  html, body { margin:0; padding:0; background:#fbfaf8; }
+  * { box-sizing: border-box; }
+  a { color:#0f8a6a; text-decoration:none; }
+  a:hover { color:#14213d; text-decoration:underline; }
+  button { font-family: inherit; }
+  @keyframes samaIn { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform:none; } }
+</style>
+</helmet>
+<div style="min-height:100vh; background:#fbfaf8; color:#14213d; font-family:'Public Sans',Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; font-variant-numeric: tabular-nums;">
+
+  <header style="position:sticky; top:0; z-index:20; background:rgba(251,250,248,.94); backdrop-filter:blur(8px); border-bottom:1px solid #e6e2da;">
+    <div style="max-width:1140px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:baseline; gap:10px;">
+        <span style="font-size:21px; font-weight:800; letter-spacing:-.02em;">{{ nomPlateforme }}</span>
+        <span style="font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#8a8577; border:1px solid #ddd8ce; border-radius:3px; padding:3px 6px;">POC · données de démo</span>
+      </div>
+      <nav style="display:flex; gap:6px; margin-left:auto; flex-wrap:wrap;">
+        <sc-for list="{{ tabs }}" as="tab" hint-placeholder-count="4">
+          <button onClick="{{ tab.on }}" style="border:1px solid {{ tab.border }}; background:{{ tab.bg }}; color:{{ tab.fg }}; border-radius:999px; padding:9px 16px; font-size:13.5px; font-weight:600; cursor:pointer; min-height:44px;">{{ tab.label }}</button>
+        </sc-for>
+      </nav>
+    </div>
+  </header>
+
+  <main style="max-width:1140px; margin:0 auto; padding:28px 20px 72px;">
+
+    <sc-if value="{{ isContribuer }}" hint-placeholder-val="{{ true }}">
+      <div style="display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:32px; align-items:start;">
+        <div style="max-width:520px; width:100%; justify-self:center; animation:samaIn .25s ease both;">
+
+          <sc-if value="{{ flowOpen }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+              <span style="font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#8a8577;">Étape {{ step }} sur 4</span>
+              <span style="font-size:12px; font-weight:700; color:{{ chronoColor }}; font-variant-numeric:tabular-nums; white-space:nowrap;">⏱ {{ chrono }} / 60 s</span>
+            </div>
+            <div style="height:4px; background:#eae6dd; border-radius:2px; overflow:hidden; margin-bottom:22px;">
+              <div style="height:100%; width:{{ progress }}; background:#0f8a6a;"></div>
+            </div>
+          </sc-if>
+
+          <div style="background:#fff; border:1px solid #e6e2da; border-radius:14px; padding:22px; box-shadow:0 1px 2px rgba(20,33,61,.04);">
+
+            <sc-if value="{{ step1 }}" hint-placeholder-val="{{ true }}">
+              <h2 style="margin:0 0 4px; font-size:24px; font-weight:800; letter-spacing:-.02em;">Quel produit ?</h2>
+              <p style="margin:0 0 16px; font-size:14px; color:#6f6a5e;">Référentiel fermé : la saisie libre est interdite (RG-2.1).</p>
+              <input value="{{ q }}" onChange="{{ onSearch }}" placeholder="Rechercher un produit…" style="width:100%; padding:13px 14px; font-size:15px; border:1px solid #ddd8ce; border-radius:9px; background:#fbfaf8; color:#14213d; outline:none; min-height:46px;" />
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+                <sc-for list="{{ filteredProducts }}" as="p" hint-placeholder-count="6">
+                  <button onClick="{{ p.on }}" style="display:flex; align-items:center; justify-content:space-between; gap:12px; text-align:left; width:100%; padding:13px 14px; min-height:56px; border:1px solid #e6e2da; border-radius:10px; background:#fff; cursor:pointer;" style-hover="border-color:#0f8a6a; background:#f4fbf8;">
+                    <span>
+                      <span style="display:block; font-size:15px; font-weight:650;">{{ p.nom }}</span>
+                      <span style="display:block; font-size:12.5px; color:#8a8577; margin-top:2px;">{{ p.meta }}</span>
+                    </span>
+                    <span style="font-size:12px; font-weight:700; color:{{ p.tagColor }}; white-space:nowrap;">{{ p.tag }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ step2 }}" hint-placeholder-val="{{ true }}">
+              <h2 style="margin:0 0 4px; font-size:24px; font-weight:800; letter-spacing:-.02em;">Quel prix ?</h2>
+              <p style="margin:0 0 18px; font-size:14px; color:#6f6a5e;">{{ prodNom }} · {{ prodUnite }}</p>
+              <div style="text-align:center; padding:18px 0 8px;">
+                <div style="font-size:44px; font-weight:800; letter-spacing:-.03em;">{{ prixAffiche }} <span style="font-size:18px; font-weight:600; color:#8a8577;">FCFA</span></div>
+                <div style="margin-top:10px; font-size:13.5px; color:#6f6a5e;">Repère · prix homologué : <strong style="color:#14213d;">{{ plafondAffiche }}</strong></div>
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:18px;">
+                <sc-for list="{{ pad }}" as="k" hint-placeholder-count="12">
+                  <button onClick="{{ k.on }}" style="padding:15px 0; min-height:52px; font-size:20px; font-weight:700; border:1px solid #e6e2da; border-radius:10px; background:#fff; cursor:pointer;" style-hover="background:#f2efe8;">{{ k.label }}</button>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ step3 }}" hint-placeholder-val="{{ true }}">
+              <h2 style="margin:0 0 4px; font-size:24px; font-weight:800; letter-spacing:-.02em;">Où ?</h2>
+              <p style="margin:0 0 16px; font-size:14px; color:#6f6a5e;">Commune préremplie par géolocalisation, modifiable.</p>
+              <div style="font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#8a8577; margin-bottom:8px;">Commune</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <sc-for list="{{ communeChoices }}" as="c" hint-placeholder-count="3">
+                  <button onClick="{{ c.on }}" style="padding:11px 16px; min-height:44px; font-size:14px; font-weight:650; border:1px solid {{ c.border }}; background:{{ c.bg }}; color:{{ c.fg }}; border-radius:999px; cursor:pointer;">{{ c.label }}</button>
+                </sc-for>
+              </div>
+              <div style="font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#8a8577; margin:20px 0 8px;">Point de vente</div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <sc-for list="{{ pdvChoices }}" as="v" hint-placeholder-count="4">
+                  <button onClick="{{ v.on }}" style="display:flex; align-items:center; justify-content:space-between; text-align:left; padding:12px 14px; min-height:48px; font-size:14.5px; border:1px solid {{ v.border }}; background:{{ v.bg }}; border-radius:10px; cursor:pointer; color:#14213d;">
+                    <span style="font-weight:600;">{{ v.nom }}</span>
+                    <span style="font-size:12.5px; color:#8a8577;">{{ v.type }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ step4 }}" hint-placeholder-val="{{ true }}">
+              <h2 style="margin:0 0 4px; font-size:24px; font-weight:800; letter-spacing:-.02em;">Preuve et contexte</h2>
+              <p style="margin:0 0 16px; font-size:14px; color:#6f6a5e;">{{ photoHint }}</p>
+              <button onClick="{{ togglePhoto }}" style="width:100%; border:1px dashed {{ photoBorder }}; border-radius:12px; background:{{ photoBg }}; padding:0; cursor:pointer; overflow:hidden; display:block;">
+                <div style="height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background-image:repeating-linear-gradient(135deg, rgba(20,33,61,.045) 0 8px, transparent 8px 16px);">
+                  <span style="font-size:13px; font-weight:700; color:#14213d;">{{ photoLabel }}</span>
+                  <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#8a8577;">photo de l'étiquette · compressée ≤ 250 Ko</span>
+                </div>
+              </button>
+              <textarea value="{{ note }}" onChange="{{ onNote }}" placeholder="Note facultative : rupture de stock, refus de vente au prix affiché…" style="width:100%; margin-top:14px; min-height:88px; padding:12px 13px; font-size:14.5px; font-family:inherit; border:1px solid #ddd8ce; border-radius:10px; background:#fbfaf8; color:#14213d; resize:vertical; outline:none;"></textarea>
+              <div style="margin-top:10px; font-size:12.5px; color:#8a8577;">EXIF supprimées à l'ingestion · seul l'horodatage est conservé côté serveur (RG-3.3).</div>
+            </sc-if>
+
+            <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+              <div style="text-align:center; padding:6px 0 2px;">
+                <div style="width:52px; height:52px; border-radius:999px; background:#e6f5ef; color:#0f8a6a; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; margin:0 auto 14px;">✓</div>
+                <h2 style="margin:0 0 8px; font-size:23px; font-weight:800; letter-spacing:-.02em;">Merci !</h2>
+                <p style="margin:0 auto 6px; max-width:380px; font-size:16px; line-height:1.45;">{{ resultatMediane }}</p>
+                <p style="margin:0 auto; max-width:380px; font-size:14px; color:#6f6a5e;">{{ resultatPlafond }}</p>
+              </div>
+              <div style="margin-top:20px; border-top:1px solid #eae6dd; padding-top:16px;">
+                <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                  <span style="font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#8a8577;">Score de confiance</span>
+                  <span style="font-size:18px; font-weight:800;">{{ newScore }}/100</span>
+                </div>
+                <div style="margin-top:10px; display:flex; flex-direction:column; gap:7px;">
+                  <sc-for list="{{ newScoreParts }}" as="s" hint-placeholder-count="5">
+                    <div style="display:flex; align-items:center; gap:10px; font-size:13px;">
+                      <span style="flex:0 0 148px; color:#6f6a5e;">{{ s.label }}</span>
+                      <span style="flex:1; height:6px; background:#eae6dd; border-radius:3px; overflow:hidden;"><span style="display:block; height:100%; width:{{ s.w }}; background:{{ s.color }};"></span></span>
+                      <span style="flex:0 0 42px; text-align:right; font-weight:700;">{{ s.val }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <p style="margin:14px 0 0; font-size:13.5px; color:#6f6a5e;">{{ aiguillage }}</p>
+              </div>
+              <div style="display:flex; gap:10px; margin-top:20px;">
+                <button onClick="{{ restart }}" style="flex:1; min-height:48px; border:0; border-radius:10px; background:#14213d; color:#fff; font-size:15px; font-weight:700; cursor:pointer;">Relever un autre prix</button>
+                <button onClick="{{ goModeration }}" style="flex:1; min-height:48px; border:1px solid #ddd8ce; border-radius:10px; background:#fff; color:#14213d; font-size:15px; font-weight:650; cursor:pointer;">Voir la modération</button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ flowOpen }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex; gap:10px; margin-top:22px; padding-top:18px; border-top:1px solid #eae6dd;">
+                <button onClick="{{ back }}" style="min-height:48px; padding:0 18px; border:1px solid #ddd8ce; border-radius:10px; background:#fff; color:#14213d; font-size:14.5px; font-weight:650; cursor:pointer;">Retour</button>
+                <button onClick="{{ next }}" disabled="{{ nextDisabled }}" style="flex:1; min-height:48px; border:0; border-radius:10px; background:{{ nextBg }}; color:#fff; font-size:15px; font-weight:700; cursor:pointer;">{{ nextLabel }}</button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+
+        <aside style="background:#fff; border:1px solid #e6e2da; border-radius:14px; padding:18px 18px 20px;">
+          <div style="font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#8a8577;">Ce que ce POC teste</div>
+          <ul style="margin:12px 0 0; padding-left:18px; font-size:13.5px; line-height:1.55; color:#4a4a44;">
+            <li>Un relevé complet en moins de 60 secondes, 4 écrans.</li>
+            <li>Le retour de valeur immédiat au contributeur (EF-3.9).</li>
+            <li>Le score de confiance et l'aiguillage vers la modération.</li>
+            <li>La remontée du relevé jusqu'au tableau de bord public.</li>
+          </ul>
+          <div style="margin-top:18px; padding-top:16px; border-top:1px solid #eae6dd; font-size:13px; color:#6f6a5e; line-height:1.5;">
+            Le relevé que tu envoies apparaît réellement dans la file de modération, puis dans les médianes une fois validé.
+          </div>
+          <div style="margin-top:16px; font-size:12.5px; color:#8a8577;">Mes relevés : <strong style="color:#14213d;">{{ mesReleves }}</strong> · en attente : <strong style="color:#14213d;">{{ mesEnAttente }}</strong></div>
+        </aside>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ false }}">
+      <div style="animation:samaIn .25s ease both;">
+        <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+          <div>
+            <h1 style="margin:0 0 6px; font-size:30px; font-weight:800; letter-spacing:-.025em;">Suivi des prix — 3 communes pilotes</h1>
+            <p style="margin:0; font-size:14.5px; color:#6f6a5e;">Médianes des relevés validés sur 30 jours · dernière mise à jour {{ maj }}</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <span style="font-size:12.5px; color:#6f6a5e; border:1px solid #e6e2da; background:#fff; border-radius:8px; padding:9px 12px;">Export CSV</span>
+            <span style="font-size:12.5px; color:#6f6a5e; border:1px solid #e6e2da; background:#fff; border-radius:8px; padding:9px 12px;">Rapport PDF</span>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px;">
+          <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+            <div style="background:#fff; border:1px solid #e6e2da; border-radius:12px; padding:16px 18px;">
+              <div style="font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#8a8577;">{{ k.label }}</div>
+              <div style="margin-top:8px; font-size:29px; font-weight:800; letter-spacing:-.02em; color:{{ k.color }};">{{ k.value }}</div>
+              <div style="font-size:12.5px; color:#8a8577; margin-top:2px;">{{ k.sub }}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <h2 style="margin:34px 0 12px; font-size:17px; font-weight:750;">Respect du prix homologué par commune</h2>
+        <div style="background:#fff; border:1px solid #e6e2da; border-radius:12px; padding:18px 18px 6px;">
+          <sc-for list="{{ communeBars }}" as="c" hint-placeholder-count="3">
+            <div style="padding-bottom:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; font-size:14.5px;">
+                <strong style="font-weight:700;">{{ c.nom }}</strong>
+                <span style="color:#6f6a5e; font-size:13px;">{{ c.detail }}</span>
+              </div>
+              <div style="margin-top:7px; height:12px; background:#eae6dd; border-radius:6px; overflow:hidden;">
+                <div style="height:100%; width:{{ c.w }}; background:{{ c.color }};"></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+
+        <h2 style="margin:34px 0 12px; font-size:17px; font-weight:750;">Prix médian constaté par produit</h2>
+        <div style="background:#fff; border:1px solid #e6e2da; border-radius:12px; overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:14px; min-width:720px;">
+            <thead>
+              <tr style="background:#f5f2ec;">
+                <th style="text-align:left; padding:12px 16px; font-size:11.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#8a8577;">Produit</th>
+                <th style="text-align:right; padding:12px 16px; font-size:11.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#8a8577;">Homologué</th>
+                <sc-for list="{{ communes }}" as="cn" hint-placeholder-count="3">
+                  <th style="text-align:right; padding:12px 16px; font-size:11.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#8a8577;">{{ cn }}</th>
+                </sc-for>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+                <tr style="border-top:1px solid #eae6dd;">
+                  <td style="padding:13px 16px;">
+                    <span style="display:block; font-weight:650;">{{ r.nom }}</span>
+                    <span style="display:block; font-size:12px; color:#8a8577;">{{ r.unite }}</span>
+                  </td>
+                  <td style="padding:13px 16px; text-align:right; color:#6f6a5e;">{{ r.plafond }}</td>
+                  <sc-for list="{{ r.cells }}" as="cell" hint-placeholder-count="3">
+                    <td style="padding:13px 16px; text-align:right;">
+                      <span style="display:block; font-weight:700; color:{{ cell.color }};">{{ cell.prix }}</span>
+                      <span style="display:block; font-size:12px; color:#8a8577;">{{ cell.sub }}</span>
+                    </td>
+                  </sc-for>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:12px 0 0; font-size:12.5px; color:#8a8577; max-width:760px; line-height:1.5;">Indicateur de tendance : médiane (RG-6.2). Aucun agrégat n'est publié sous {{ seuilReleves }} relevés validés de contributeurs distincts (RG-6.1) — la mention « données insuffisantes » s'affiche alors.</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isModeration }}" hint-placeholder-val="{{ false }}">
+      <div style="animation:samaIn .25s ease both;">
+        <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px;">
+          <div>
+            <h1 style="margin:0 0 6px; font-size:30px; font-weight:800; letter-spacing:-.025em;">File de modération</h1>
+            <p style="margin:0; font-size:14.5px; color:#6f6a5e;">Triée par priorité · raccourcis V / R / C au clavier</p>
+          </div>
+          <div style="display:flex; gap:20px;">
+            <sc-for list="{{ modStats }}" as="s" hint-placeholder-count="3">
+              <div>
+                <div style="font-size:11.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#8a8577;">{{ s.label }}</div>
+                <div style="font-size:21px; font-weight:800;">{{ s.value }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <sc-if value="{{ queueEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff; border:1px solid #e6e2da; border-radius:14px; padding:48px 24px; text-align:center;">
+            <div style="font-size:17px; font-weight:700;">File vide</div>
+            <p style="margin:8px 0 18px; font-size:14px; color:#6f6a5e;">Tous les relevés en attente ont été traités.</p>
+            <button onClick="{{ goDashboard }}" style="min-height:46px; padding:0 20px; border:0; border-radius:10px; background:#14213d; color:#fff; font-size:14.5px; font-weight:700; cursor:pointer;">Voir l'effet sur le tableau de bord</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ queueHasItems }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid; grid-template-columns:minmax(240px,290px) minmax(320px,1fr); gap:20px; align-items:start;">
+            <div style="background:#fff; border:1px solid #e6e2da; border-radius:12px; overflow:hidden;">
+              <sc-for list="{{ queue }}" as="q" hint-placeholder-count="6">
+                <button onClick="{{ q.on }}" style="display:block; width:100%; text-align:left; padding:13px 15px; border:0; border-bottom:1px solid #eae6dd; background:{{ q.bg }}; cursor:pointer; color:#14213d;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <span style="font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:{{ q.prioColor }};">{{ q.prio }}</span>
+                    <span style="font-size:12px; font-weight:700; color:#6f6a5e;">{{ q.score }}/100</span>
+                  </div>
+                  <div style="margin-top:5px; font-size:14px; font-weight:650;">{{ q.nom }}</div>
+                  <div style="font-size:12.5px; color:#8a8577;">{{ q.meta }}</div>
+                </button>
+              </sc-for>
+            </div>
+
+            <div style="background:#fff; border:1px solid #e6e2da; border-radius:14px; padding:20px;">
+              <div style="display:grid; grid-template-columns:minmax(150px,200px) minmax(260px,1fr); gap:20px; align-items:start;">
+                <div>
+                  <div style="border:1px solid #e6e2da; border-radius:10px; height:180px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; background-image:repeating-linear-gradient(135deg, rgba(20,33,61,.05) 0 8px, transparent 8px 16px);">
+                    <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#8a8577; text-align:center; padding:0 12px;">{{ curPhoto }}</span>
+                  </div>
+                  <div style="margin-top:10px; font-size:12.5px; color:#6f6a5e; line-height:1.5;">{{ curPdv }}</div>
+                </div>
+                <div>
+                  <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+                    <h2 style="margin:0; font-size:21px; font-weight:800; letter-spacing:-.02em;">{{ curNom }}</h2>
+                    <span style="font-size:13px; color:#8a8577;">{{ curUnite }}</span>
+                  </div>
+                  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-top:14px;">
+                    <sc-for list="{{ curPrices }}" as="p" hint-placeholder-count="3">
+                      <div style="background:#fbfaf8; border:1px solid #eae6dd; border-radius:10px; padding:11px 12px;">
+                        <div style="font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#8a8577;">{{ p.label }}</div>
+                        <div style="margin-top:4px; font-size:18px; font-weight:800; color:{{ p.color }};">{{ p.value }}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="margin-top:16px; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#8a8577;">Détail du score · {{ curScore }}/100</div>
+                  <div style="margin-top:9px; display:flex; flex-direction:column; gap:7px;">
+                    <sc-for list="{{ curScoreParts }}" as="s" hint-placeholder-count="5">
+                      <div style="display:flex; align-items:center; gap:10px; font-size:13px;">
+                        <span style="flex:0 0 150px; color:#6f6a5e;">{{ s.label }}</span>
+                        <span style="flex:1; height:6px; background:#eae6dd; border-radius:3px; overflow:hidden;"><span style="display:block; height:100%; width:{{ s.w }}; background:{{ s.color }};"></span></span>
+                        <span style="flex:0 0 42px; text-align:right; font-weight:700;">{{ s.val }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="margin-top:14px; background:#fdf6e3; border:1px solid #f0e2b6; border-radius:10px; padding:11px 13px; font-size:13.5px; color:#6b5a1f;">{{ curSuspicion }}</div>
+                  <div style="margin-top:12px; font-size:13.5px; color:#4a4a44; line-height:1.5;">{{ curNote }}</div>
+                  <div style="margin-top:10px; font-size:12.5px; color:#8a8577;">Contributeur : {{ curContrib }}</div>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px; padding-top:18px; border-top:1px solid #eae6dd;">
+                <button onClick="{{ valider }}" style="flex:1; min-width:150px; min-height:48px; border:0; border-radius:10px; background:#0f8a6a; color:#fff; font-size:15px; font-weight:700; cursor:pointer;">Valider <span style="opacity:.7; font-weight:600;">(V)</span></button>
+                <button onClick="{{ rejeter }}" style="flex:1; min-width:150px; min-height:48px; border:1px solid #ddd8ce; border-radius:10px; background:#fff; color:#b4342a; font-size:15px; font-weight:700; cursor:pointer;">Rejeter <span style="opacity:.6; font-weight:600;">(R)</span></button>
+                <button onClick="{{ corriger }}" style="flex:1; min-width:150px; min-height:48px; border:1px solid #ddd8ce; border-radius:10px; background:#fff; color:#14213d; font-size:15px; font-weight:650; cursor:pointer;">Corriger <span style="opacity:.6; font-weight:600;">(C)</span></button>
+              </div>
+              <sc-if value="{{ rejectOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:14px; border:1px solid #eae6dd; border-radius:10px; padding:14px;">
+                  <div style="font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#8a8577;">Motif de rejet</div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                    <sc-for list="{{ motifs }}" as="m" hint-placeholder-count="6">
+                      <button onClick="{{ m.on }}" style="padding:10px 14px; min-height:44px; font-size:13.5px; font-weight:600; border:1px solid #ddd8ce; border-radius:999px; background:#fff; color:#14213d; cursor:pointer;" style-hover="border-color:#b4342a; color:#b4342a;">{{ m.label }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <p style="margin:14px 0 0; font-size:12.5px; color:#8a8577;">Toute décision est journalisée (qui, quoi, quand, motif) — EF-4.6. Un modérateur ne peut pas valider ses propres relevés (RG-4.2).</p>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isCampagne }}" hint-placeholder-val="{{ false }}">
+      <div style="animation:samaIn .25s ease both; display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:28px; align-items:start;">
+        <div>
+          <span style="display:inline-block; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#0f8a6a; background:#e6f5ef; border-radius:999px; padding:6px 12px;">Vigilance prix · en cours</span>
+          <h1 style="margin:14px 0 10px; font-size:34px; font-weight:800; letter-spacing:-.03em; line-height:1.15; text-wrap:pretty; max-width:640px;">Huile de palme : le plafond de 1 000 FCFA n'est pas respecté à Kaolack</h1>
+          <p style="margin:0 0 22px; font-size:16.5px; line-height:1.55; color:#4a4a44; max-width:640px; text-wrap:pretty;">Trois semaines de relevés citoyens montrent un écart durable sur la bouteille d'huile de palme raffinée dans les boutiques de quartier. Cette campagne appelle à documenter le prix affiché à chaque achat, et à privilégier les points de vente qui respectent le plafond.</p>
+
+          <div style="background:#fff; border:1px solid #e6e2da; border-radius:14px; padding:20px;">
+            <div style="font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#8a8577;">Les faits · généré depuis les données</div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:14px; margin-top:14px;">
+              <sc-for list="{{ facts }}" as="f" hint-placeholder-count="4">
+                <div>
+                  <div style="font-size:26px; font-weight:800; letter-spacing:-.02em; color:{{ f.color }};">{{ f.value }}</div>
+                  <div style="font-size:13px; color:#6f6a5e; margin-top:2px; line-height:1.35;">{{ f.label }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <p style="margin:16px 0 0; font-size:12.5px; color:#8a8577; line-height:1.5;">La campagne cible un produit et une pratique tarifaire, jamais un commerçant identifiable (RG-5.1). Droit de réponse ouvert à tout acteur cité, publié sous 5 jours ouvrés (RG-5.3).</p>
+          </div>
+
+          <h2 style="margin:30px 0 12px; font-size:17px; font-weight:750;">Prix médian avant / pendant la campagne — Kaolack</h2>
+          <div style="background:#fff; border:1px solid #e6e2da; border-radius:14px; padding:20px;">
+            <div style="position:relative; display:flex; align-items:flex-end; gap:10px; height:180px;">
+              <sc-for list="{{ impact }}" as="b" hint-placeholder-count="8">
+                <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end;">
+                  <span style="font-size:12px; font-weight:700; color:#6f6a5e;">{{ b.val }}</span>
+                  <span style="width:100%; max-width:46px; height:{{ b.h }}; background:{{ b.color }}; border-radius:5px 5px 0 0;"></span>
+                </div>
+              </sc-for>
+              <div style="position:absolute; left:0; right:0; bottom:{{ plafondY }}; border-top:1px dashed #b4342a; pointer-events:none;">
+                <span style="position:absolute; right:0; bottom:3px; font-size:11px; font-weight:700; color:#b4342a; background:#fff; padding:0 4px;">plafond 1 000 F</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:6px;">
+              <sc-for list="{{ impact }}" as="b" hint-placeholder-count="8">
+                <span style="flex:1; text-align:center; font-size:11.5px; color:#8a8577;">{{ b.label }}</span>
+              </sc-for>
+            </div>
+            <div style="margin-top:12px; display:flex; gap:16px; font-size:12.5px; color:#8a8577; flex-wrap:wrap;">
+              <span>■ avant campagne</span>
+              <span style="color:#0f8a6a;">■ pendant campagne</span>
+            </div>
+          </div>
+        </div>
+
+        <aside style="display:flex; flex-direction:column; gap:16px;">
+          <div style="background:#fff; border:1px solid #e6e2da; border-radius:14px; padding:20px;">
+            <div style="font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#8a8577;">Objectif</div>
+            <div style="margin-top:8px; font-size:15px; color:#4a4a44;">{{ objectifTxt }}</div>
+            <div style="margin-top:14px; height:10px; background:#eae6dd; border-radius:5px; overflow:hidden;">
+              <div style="height:100%; width:{{ objectifW }}; background:#0f8a6a;"></div>
+            </div>
+            <div style="margin-top:8px; display:flex; justify-content:space-between; font-size:13px; color:#6f6a5e;">
+              <span><strong style="color:#14213d; font-size:16px;">{{ participants }}</strong> participants</span>
+              <span>objectif 2 500</span>
+            </div>
+            <button onClick="{{ participer }}" style="width:100%; margin-top:16px; min-height:50px; border:0; border-radius:10px; background:{{ participerBg }}; color:#fff; font-size:15.5px; font-weight:700; cursor:pointer;">{{ participerLabel }}</button>
+            <button onClick="{{ goContribuer }}" style="width:100%; margin-top:8px; min-height:46px; border:1px solid #ddd8ce; border-radius:10px; background:#fff; color:#14213d; font-size:14.5px; font-weight:650; cursor:pointer;">Relever un prix d'huile</button>
+          </div>
+
+          <div style="background:#fff; border:1px solid #e6e2da; border-radius:14px; padding:20px;">
+            <div style="font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#8a8577;">Kit de mobilisation</div>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">
+              <sc-for list="{{ kit }}" as="k" hint-placeholder-count="4">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid #eae6dd; border-radius:10px; padding:11px 13px; font-size:13.5px;">
+                  <span style="font-weight:600;">{{ k.nom }}</span>
+                  <span style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#8a8577;">{{ k.fmt }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="background:#14213d; color:#fff; border-radius:14px; padding:20px;">
+            <div style="font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.6);">Validation éditoriale</div>
+            <p style="margin:10px 0 0; font-size:13.5px; line-height:1.55; color:rgba(255,255,255,.88);">Publiée le 12 août par le comité éditorial : {{ seuilTxt }}</p>
+          </div>
+        </aside>
+      </div>
+    </sc-if>
+
+  </main>
+
+  <footer style="border-top:1px solid #e6e2da; background:#f5f2ec;">
+    <div style="max-width:1140px; margin:0 auto; padding:22px 20px; display:flex; gap:16px; justify-content:space-between; flex-wrap:wrap; font-size:12.5px; color:#8a8577;">
+      <span>POC {{ nomPlateforme }} · données de démonstration, non opposables · Yombal&Co</span>
+      <span>Méthodologie · Politique de confidentialité · CGU</span>
+    </div>
+  </footer>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;nomPlateforme&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;SamaPrix&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Marque&quot;},&quot;seuilAuto&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:70,&quot;min&quot;:40,&quot;max&quot;:95,&quot;step&quot;:5,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Règles&quot;,&quot;unit&quot;:&quot;pts&quot;},&quot;seuilReleves&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:5,&quot;min&quot;:1,&quot;max&quot;:20,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Règles&quot;},&quot;afficherNomPdv&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Règles&quot;}}">
+class Component extends DCLogic {
+  COMMUNES = ["Dakar", "Thiès", "Kaolack"];
+  PRODUITS = [
+    { id: "riz", nom: "Riz brisé importé", unite: "le kg", plafond: 410, ref: "kg" },
+    { id: "sucre", nom: "Sucre cristallisé", unite: "le kg", plafond: 600, ref: "kg" },
+    { id: "huile", nom: "Huile de palme raffinée", unite: "bouteille 1 L", plafond: 1000, ref: "bouteille" },
+    { id: "bidon", nom: "Huile de palme raffinée", unite: "bidon 20 L", plafond: 18500, ref: "bidon" },
+    { id: "farine", nom: "Farine de blé type 55", unite: "sac de 50 kg", plafond: 15200, ref: "sac" },
+    { id: "pain", nom: "Pain (baguette)", unite: "l'unité", plafond: 150, ref: "unité" },
+    { id: "ciment", nom: "Ciment", unite: "sac de 50 kg", plafond: 3550, ref: "sac" },
+    { id: "gaz", nom: "Gaz butane", unite: "bouteille 6 kg", plafond: null, ref: "bouteille" }
+  ];
+  PDV = {
+    "Dakar": [{ nom: "Marché Kermel", type: "Marché" }, { nom: "Boutique Rue 12", type: "Boutique de quartier" }, { nom: "Grande surface Point E", type: "Grande surface" }],
+    "Thiès": [{ nom: "Marché central de Thiès", type: "Marché" }, { nom: "Boutique Cité Ballabey", type: "Boutique de quartier" }, { nom: "Vendeur ambulant — gare", type: "Vendeur ambulant" }],
+    "Kaolack": [{ nom: "Marché de Kaolack", type: "Marché" }, { nom: "Boutique Médina Baye", type: "Boutique de quartier" }, { nom: "Station Ndorong", type: "Station" }]
+  };
+  MOTIFS = ["Photo illisible", "Produit non identifiable", "Prix manifestement erroné", "Doublon", "Contenu inapproprié", "Hors sujet"];
+
+  seed = this.buildSeed();
+  state = {
+    view: "contribuer", step: 1, q: "", prod: null, prix: "", commune: "Thiès", pdv: null,
+    photo: true, note: "", done: false, elapsed: 0, newReleve: null,
+    releves: this.seed.releves, queue: this.seed.queue, qIndex: -1, rejectOpen: false,
+    traites: 0, rejets: 0, joined: false, participants: 1842, mesReleves: 0
+  };
+
+  rng(s) { let x = s; return () => { x = (x * 1103515245 + 12345) & 0x7fffffff; return x / 0x7fffffff; }; }
+
+  buildSeed() {
+    const r = this.rng(7);
+    const facteur = { "Dakar": 1.03, "Thiès": 1.11, "Kaolack": 1.21 };
+    const n = { "Dakar": 14, "Thiès": 9, "Kaolack": 6 };
+    const releves = [];
+    let id = 1;
+    this.PRODUITS.forEach(p => {
+      const base = p.plafond || 3500;
+      this.COMMUNES.forEach(c => {
+        let count = n[c];
+        if (p.id === "ciment" && c === "Kaolack") count = 3;
+        if (p.id === "gaz" && c === "Thiès") count = 4;
+        for (let i = 0; i < count; i++) {
+          const prix = Math.round(base * (facteur[c] + (r() - 0.5) * 0.14) / 5) * 5;
+          releves.push({ id: id++, prod: p.id, commune: c, prix, statut: "valide" });
+        }
+      });
+    });
+    const q = [
+      { prod: "huile", commune: "Kaolack", prix: 1400, pdv: "Boutique Médina Baye", type: "Boutique de quartier", photo: true, flou: false, geo: 15, dup: 10, rep: 21, note: "Le vendeur refuse de vendre au prix affiché sur l'étiquette.", contrib: "aida_kl · 68 relevés · 94 % validés", suspicion: "Écart de +40 % au prix homologué : photo obligatoire (RG-3.2), fournie." },
+      { prod: "riz", commune: "Dakar", prix: 1250, pdv: "Marché Kermel", type: "Marché", photo: true, flou: false, geo: 0, dup: 10, rep: 8, note: "", contrib: "nouveau_compte · 2 relevés · créé il y a 3 jours", suspicion: "Prix z = 4,2 (aberrant) · GPS hors de la commune déclarée · compte de moins de 7 jours (RG-1.2)." },
+      { prod: "pain", commune: "Thiès", prix: 175, pdv: "Boutique Cité Ballabey", type: "Boutique de quartier", photo: true, flou: true, geo: 15, dup: 10, rep: 18, note: "Baguette vendue 175 depuis lundi.", contrib: "modou_th · 41 relevés · 88 % validés", suspicion: "Photo floue : lisibilité de l'étiquette à confirmer." },
+      { prod: "ciment", commune: "Kaolack", prix: 4200, pdv: "Marché de Kaolack", type: "Marché", photo: false, flou: false, geo: 7, dup: 10, rep: 24, note: "Pénurie annoncée par le vendeur.", contrib: "sokhna_kl · 122 relevés · 96 % validés", suspicion: "Aucune photo : score plafonné (EF-3.13)." },
+      { prod: "sucre", commune: "Dakar", prix: 700, pdv: "Boutique Rue 12", type: "Boutique de quartier", photo: true, flou: false, geo: 15, dup: 0, rep: 12, note: "", contrib: "anon_dk · 9 relevés · 67 % validés", suspicion: "Doublon d'image probable avec un relevé du 21 août (hachage perceptuel)." },
+      { prod: "bidon", commune: "Thiès", prix: 21000, pdv: "Marché central de Thiès", type: "Marché", photo: true, flou: false, geo: 15, dup: 10, rep: 23, note: "", contrib: "aissatou_th · 57 relevés · 91 % validés", suspicion: "Aucune anomalie détectée : contrôle de routine." }
+    ];
+    const queue = q.map((x, i) => Object.assign({ id: 1000 + i }, x));
+    return { releves, queue };
+  }
+
+  componentDidMount() {
+    this.tick = setInterval(() => {
+      if (this.state.view === "contribuer" && !this.state.done) this.setState(s => ({ elapsed: s.elapsed + 1 }));
+    }, 1000);
+    this.onKey = e => {
+      if (this.state.view !== "moderation" || !this.state.queue.length) return;
+      const k = e.key.toLowerCase();
+      if (k === "v") this.decide("valide");
+      else if (k === "r") this.setState({ rejectOpen: true });
+      else if (k === "c") this.decide("corrige");
+    };
+    window.addEventListener("keydown", this.onKey);
+  }
+  componentWillUnmount() { clearInterval(this.tick); window.removeEventListener("keydown", this.onKey); }
+
+  fmt(n) { return Math.round(n).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " "); }
+  prod(id) { return this.PRODUITS.find(p => p.id === id); }
+  mediane(prodId, commune) {
+    const v = this.state.releves.filter(r => r.prod === prodId && r.commune === commune && r.statut === "valide").map(r => r.prix).sort((a, b) => a - b);
+    if (!v.length) return { n: 0, med: null };
+    const m = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+    return { n: v.length, med: m };
+  }
+  ecartColor(pct) { if (pct === null) return "#6f6a5e"; if (pct <= 0) return "#0f8a6a"; if (pct < 10) return "#a8860b"; return "#b4342a"; }
+
+  scoreOf(it) {
+    const photo = it.photo ? (it.flou ? 10 : 25) : 0;
+    const p = this.prod(it.prod);
+    const m = this.mediane(it.prod, it.commune);
+    let coh = 25;
+    if (m.med) {
+      const dev = Math.abs(it.prix - m.med) / (m.med * 0.09);
+      coh = dev < 1.5 ? 25 : dev < 3 ? 10 : 0;
+    }
+    const parts = [
+      { label: "Photo exploitable", val: photo, max: 25 },
+      { label: "Cohérence statistique", val: coh, max: 25 },
+      { label: "Réputation contributeur", val: it.rep, max: 25 },
+      { label: "Cohérence géographique", val: it.geo, max: 15 },
+      { label: "Intégrité / anti-doublon", val: it.dup, max: 10 }
+    ];
+    const total = parts.reduce((a, b) => a + b.val, 0);
+    return { total, parts, plafond: p.plafond };
+  }
+  scoreRows(sc) {
+    return sc.parts.map(p => ({
+      label: p.label, val: p.val + "/" + p.max, w: Math.round((p.val / p.max) * 100) + "%",
+      color: p.val / p.max >= 0.75 ? "#0f8a6a" : p.val / p.max >= 0.4 ? "#e8b400" : "#b4342a"
+    }));
+  }
+
+  curIndex() {
+    const q = this.state.queue;
+    if (!q.length) return -1;
+    if (this.state.qIndex >= 0 && this.state.qIndex < q.length) return this.state.qIndex;
+    let best = 0, bs = Infinity;
+    q.forEach((x, i) => { const s = this.scoreOf(x).total; if (s < bs) { bs = s; best = i; } });
+    return best;
+  }
+
+  decide(kind) {
+    const q = this.state.queue.slice();
+    const it = q[this.curIndex()];
+    if (!it) return;
+    q.splice(q.indexOf(it), 1);
+    const releves = this.state.releves.slice();
+    if (kind === "valide" || kind === "corrige") releves.push({ id: it.id, prod: it.prod, commune: it.commune, prix: it.prix, statut: "valide" });
+    this.setState(s => ({
+      queue: q, releves, qIndex: -1, rejectOpen: false,
+      traites: s.traites + 1, rejets: kind === "rejet" ? s.rejets + 1 : s.rejets
+    }));
+  }
+
+  submit() {
+    const p = this.prod(this.state.prod);
+    const prix = parseInt(this.state.prix || "0", 10);
+    const it = {
+      id: 2000 + this.state.mesReleves, prod: p.id, commune: this.state.commune, prix,
+      pdv: (this.state.pdv || {}).nom || "Point de vente", type: (this.state.pdv || {}).type || "Boutique de quartier",
+      photo: this.state.photo, flou: false, geo: 15, dup: 10, rep: 20,
+      note: this.state.note || "", contrib: "vous · compte de démonstration", suspicion: "Relevé soumis pendant la démonstration."
+    };
+    const sc = this.scoreOf(it);
+    const m = this.mediane(p.id, this.state.commune);
+    const auto = sc.total >= (this.props.seuilAuto ?? 70);
+    const releves = this.state.releves.slice();
+    let queue = this.state.queue;
+    if (auto) releves.push({ id: it.id, prod: p.id, commune: this.state.commune, prix, statut: "valide" });
+    else queue = [it].concat(this.state.queue);
+    this.setState(s => ({
+      done: true, releves, queue, newReleve: { it, sc, med: m.med, auto },
+      mesReleves: s.mesReleves + 1
+    }));
+  }
+
+  renderVals() {
+    const st = this.state;
+    const nom = this.props.nomPlateforme ?? "SamaPrix";
+    const seuilReleves = this.props.seuilReleves ?? 5;
+    const seuilAuto = this.props.seuilAuto ?? 70;
+    const nomPdvPublic = this.props.afficherNomPdv ?? false;
+    const setView = v => () => this.setState({ view: v, rejectOpen: false });
+    const tabs = [["contribuer", "Contribuer"], ["dashboard", "Tableau de bord"], ["moderation", "Modération"], ["campagne", "Campagne"]].map(([k, label]) => {
+      const on = st.view === k;
+      return {
+        label: k === "moderation" && st.queue.length ? label + " · " + st.queue.length : label,
+        on: setView(k), bg: on ? "#14213d" : "#fff", fg: on ? "#fff" : "#14213d", border: on ? "#14213d" : "#ddd8ce"
+      };
+    });
+
+    // ---- contribution flow
+    const p = st.prod ? this.prod(st.prod) : null;
+    const flowOpen = !st.done;
+    const q = st.q.toLowerCase();
+    const filteredProducts = this.PRODUITS.filter(x => (x.nom + " " + x.unite).toLowerCase().includes(q)).map(x => ({
+      nom: x.nom, meta: x.unite + " · référence : " + x.ref,
+      tag: x.plafond ? "plafond " + this.fmt(x.plafond) + " F" : "non homologué",
+      tagColor: x.plafond ? "#0f8a6a" : "#8a8577",
+      on: () => this.setState({ prod: x.id, step: 2, prix: "" })
+    }));
+    const pad = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "00", "0", "←"].map(k => ({
+      label: k, on: () => this.setState(s => ({ prix: k === "←" ? s.prix.slice(0, -1) : (s.prix + k).slice(0, 6) }))
+    }));
+    const communeChoices = this.COMMUNES.map(c => ({
+      label: c === st.commune ? c + " · détectée" : c,
+      on: () => this.setState({ commune: c, pdv: null }),
+      bg: c === st.commune ? "#e6f5ef" : "#fff", fg: "#14213d", border: c === st.commune ? "#0f8a6a" : "#ddd8ce"
+    }));
+    const pdvChoices = (this.PDV[st.commune] || []).map(v => ({
+      nom: v.nom, type: v.type, on: () => this.setState({ pdv: v }),
+      bg: st.pdv && st.pdv.nom === v.nom ? "#e6f5ef" : "#fff",
+      border: st.pdv && st.pdv.nom === v.nom ? "#0f8a6a" : "#e6e2da"
+    }));
+    const canNext = st.step === 1 ? !!st.prod : st.step === 2 ? parseInt(st.prix || "0", 10) > 0 : st.step === 3 ? !!st.pdv : true;
+    const next = () => { if (!canNext) return; if (st.step === 4) this.submit(); else this.setState(s => ({ step: s.step + 1 })); };
+    const back = () => this.setState(s => ({ step: Math.max(1, s.step - 1) }));
+    const el = st.elapsed;
+    const nr = st.newReleve;
+    let resultatMediane = "", resultatPlafond = "", aiguillage = "", newScore = "", newScoreParts = [];
+    if (nr) {
+      const pr = this.prod(nr.it.prod);
+      if (nr.med) {
+        const d = Math.round(((nr.it.prix - nr.med) / nr.med) * 100);
+        resultatMediane = d === 0 ? "Ce prix correspond exactement à la médiane de " + nr.it.commune + "."
+          : "Ce prix est " + Math.abs(d) + " % " + (d > 0 ? "au-dessus" : "en dessous") + " de la médiane de " + nr.it.commune + ".";
+      } else resultatMediane = "Premier relevé de ce produit à " + nr.it.commune + ".";
+      resultatPlafond = pr.plafond
+        ? "Prix homologué : " + this.fmt(pr.plafond) + " FCFA — écart de " + (nr.it.prix > pr.plafond ? "+" : "") + Math.round(((nr.it.prix - pr.plafond) / pr.plafond) * 100) + " %."
+        : "Ce produit n'est pas homologué : la comparaison se fait à la médiane locale.";
+      newScore = nr.sc.total;
+      newScoreParts = this.scoreRows(nr.sc);
+      aiguillage = nr.auto
+        ? "Score ≥ " + seuilAuto + " : publication automatique, badge « validé automatiquement », contrôle par échantillonnage a posteriori."
+        : "Score < " + seuilAuto + " : le relevé part en file de modération humaine. Tu peux le retrouver dans l'onglet Modération.";
+    }
+
+    // ---- dashboard
+    const rows = this.PRODUITS.map(x => {
+      const cells = this.COMMUNES.map(c => {
+        const m = this.mediane(x.id, c);
+        if (m.n < seuilReleves) return { prix: "—", sub: "données insuffisantes", color: "#8a8577" };
+        const pct = x.plafond ? Math.round(((m.med - x.plafond) / x.plafond) * 100) : null;
+        return {
+          prix: this.fmt(m.med), color: this.ecartColor(pct),
+          sub: (pct === null ? "réf. locale" : (pct > 0 ? "+" : "") + pct + " %") + " · " + m.n + " relevés"
+        };
+      });
+      return { nom: x.nom, unite: x.unite, plafond: x.plafond ? this.fmt(x.plafond) + " F" : "—", cells };
+    });
+    const valides = st.releves.filter(r => r.statut === "valide");
+    const respect = (() => {
+      let ok = 0, tot = 0;
+      valides.forEach(r => { const pp = this.prod(r.prod); if (pp.plafond) { tot++; if (r.prix <= pp.plafond) ok++; } });
+      return tot ? Math.round((ok / tot) * 100) : 0;
+    })();
+    const kpis = [
+      { label: "Relevés validés", value: this.fmt(valides.length), sub: "3 communes pilotes", color: "#14213d" },
+      { label: "Taux de respect", value: respect + " %", sub: "des relevés ≤ prix homologué", color: this.ecartColor(100 - respect > 50 ? 20 : 5) },
+      { label: "En modération", value: this.fmt(st.queue.length), sub: st.traites + " traités dans cette session", color: "#14213d" },
+      { label: "Contributeurs actifs", value: "412", sub: "sur 30 jours (démo)", color: "#14213d" }
+    ];
+    const communeBars = this.COMMUNES.map(c => {
+      let ok = 0, tot = 0;
+      valides.filter(r => r.commune === c).forEach(r => { const pp = this.prod(r.prod); if (pp.plafond) { tot++; if (r.prix <= pp.plafond) ok++; } });
+      const pct = tot ? Math.round((ok / tot) * 100) : 0;
+      return {
+        nom: c, w: Math.max(pct, 2) + "%", color: pct >= 60 ? "#0f8a6a" : pct >= 30 ? "#e8b400" : "#b4342a",
+        detail: pct + " % des relevés au plafond ou en dessous · " + tot + " relevés"
+      };
+    });
+
+    // ---- moderation
+    const curIdx = this.curIndex();
+    const cur = curIdx >= 0 ? st.queue[curIdx] : null;
+    let curVals = { curNom: "", curUnite: "", curPrices: [], curScore: "", curScoreParts: [], curSuspicion: "", curNote: "", curContrib: "", curPhoto: "", curPdv: "" };
+    if (cur) {
+      const cp = this.prod(cur.prod);
+      const m = this.mediane(cur.prod, cur.commune);
+      const sc = this.scoreOf(cur);
+      const pct = cp.plafond ? Math.round(((cur.prix - cp.plafond) / cp.plafond) * 100) : null;
+      curVals = {
+        curNom: cp.nom, curUnite: cp.unite + " · " + cur.commune,
+        curPrices: [
+          { label: "Prix relevé", value: this.fmt(cur.prix) + " F", color: this.ecartColor(pct) },
+          { label: "Médiane commune", value: m.med ? this.fmt(m.med) + " F" : "—", color: "#14213d" },
+          { label: "Prix homologué", value: cp.plafond ? this.fmt(cp.plafond) + " F" : "non homologué", color: "#6f6a5e" }
+        ],
+        curScore: sc.total, curScoreParts: this.scoreRows(sc),
+        curSuspicion: cur.suspicion, curNote: cur.note ? "« " + cur.note + " »" : "Aucune note du contributeur.",
+        curContrib: cur.contrib,
+        curPhoto: cur.photo ? (cur.flou ? "photo fournie — netteté douteuse" : "photo de l'étiquette — zoomable") : "aucune photo fournie",
+        curPdv: (nomPdvPublic ? cur.pdv : cur.type + ", " + cur.commune) + " · nom exact visible des seuls modérateurs"
+      };
+    }
+    const queue = st.queue
+      .map((x, i) => ({ x, i, sc: this.scoreOf(x).total }))
+      .sort((a, b) => a.sc - b.sc)
+      .map(({ x, i, sc }) => ({
+        nom: this.prod(x.prod).nom, meta: x.commune + " · " + this.fmt(x.prix) + " F · " + x.type,
+        score: sc,
+        prio: sc < 40 ? "Prioritaire" : sc < seuilAuto ? "Standard" : "Contrôle a posteriori",
+        prioColor: sc < 40 ? "#b4342a" : sc < seuilAuto ? "#a8860b" : "#0f8a6a",
+        bg: i === curIdx ? "#f4fbf8" : "#fff",
+        on: () => this.setState({ qIndex: i, rejectOpen: false })
+      }));
+    const traites = st.traites;
+    const modStats = [
+      { label: "En attente", value: st.queue.length },
+      { label: "Traités (session)", value: traites },
+      { label: "Délai médian", value: "4 h 10" }
+    ];
+
+    // ---- campagne
+    const mK = this.mediane("huile", "Kaolack");
+    const huile = this.prod("huile");
+    const ecartK = mK.med ? Math.round(((mK.med - huile.plafond) / huile.plafond) * 100) : 0;
+    const nHuile = st.releves.filter(r => r.prod === "huile" && r.statut === "valide").length;
+    const facts = [
+      { value: mK.med ? this.fmt(mK.med) + " F" : "—", label: "Prix médian constaté à Kaolack", color: "#b4342a" },
+      { value: this.fmt(huile.plafond) + " F", label: "Prix homologué (arrêté juin 2024)", color: "#14213d" },
+      { value: (ecartK > 0 ? "+" : "") + ecartK + " %", label: "Écart au plafond", color: this.ecartColor(ecartK) },
+      { value: this.fmt(nHuile), label: "Relevés validés sur 3 communes", color: "#14213d" }
+    ];
+    const impactVals = [1310, 1340, 1355, 1360, 1330, 1290, 1255, 1240];
+    const chartMin = 950, chartMax = 1400, chartTop = 82;
+    const yOf = v => ((v - chartMin) / (chartMax - chartMin)) * chartTop;
+    const impact = impactVals.map((v, i) => ({
+      val: this.fmt(v), label: "S" + (i + 31), h: yOf(v).toFixed(1) + "%",
+      color: i >= 4 ? "#0f8a6a" : "#c9c3b6"
+    }));
+    const kit = [
+      { nom: "Visuel story", fmt: "1080×1920" }, { nom: "Visuel post", fmt: "1080×1080" },
+      { nom: "Affiche imprimable", fmt: "A4 PDF" }, { nom: "Texte type WhatsApp", fmt: "txt" }
+    ];
+
+    return Object.assign({
+      nomPlateforme: nom, tabs, seuilReleves,
+      isContribuer: st.view === "contribuer", isDashboard: st.view === "dashboard",
+      isModeration: st.view === "moderation", isCampagne: st.view === "campagne",
+      // flow
+      flowOpen, done: st.done, step: st.step,
+      step1: flowOpen && st.step === 1, step2: flowOpen && st.step === 2,
+      step3: flowOpen && st.step === 3, step4: flowOpen && st.step === 4,
+      progress: (st.step / 4) * 100 + "%",
+      chrono: (el < 10 ? "0" : "") + el + " s", chronoColor: el > 60 ? "#b4342a" : "#0f8a6a",
+      q: st.q, onSearch: e => this.setState({ q: e.target.value }),
+      filteredProducts, pad,
+      prodNom: p ? p.nom : "", prodUnite: p ? p.unite : "",
+      prixAffiche: st.prix ? this.fmt(parseInt(st.prix, 10)) : "0",
+      plafondAffiche: p ? (p.plafond ? this.fmt(p.plafond) + " FCFA" : "produit non homologué") : "",
+      communeChoices, pdvChoices,
+      photo: st.photo, togglePhoto: () => this.setState(s => ({ photo: !s.photo })),
+      photoLabel: st.photo ? "✓ Photo ajoutée · 184 Ko" : "Ajouter une photo",
+      photoBorder: st.photo ? "#0f8a6a" : "#ddd8ce", photoBg: st.photo ? "#f4fbf8" : "#fbfaf8",
+      photoHint: p && p.plafond && parseInt(st.prix || "0", 10) > p.plafond * 1.25
+        ? "Écart supérieur à 25 % du prix homologué : la photo est obligatoire (RG-3.2)."
+        : "Photo facultative, mais un relevé sans photo est plafonné en score de confiance.",
+      note: st.note, onNote: e => this.setState({ note: e.target.value }),
+      next, back, nextLabel: st.step === 4 ? "Envoyer le relevé" : "Continuer",
+      nextDisabled: !canNext, nextBg: canNext ? "#14213d" : "#b9b4a8",
+      restart: () => this.setState({ done: false, step: 1, prod: null, prix: "", pdv: null, note: "", elapsed: 0, newReleve: null }),
+      goModeration: setView("moderation"), goDashboard: setView("dashboard"), goContribuer: setView("contribuer"),
+      resultatMediane, resultatPlafond, aiguillage, newScore, newScoreParts,
+      mesReleves: st.mesReleves, mesEnAttente: st.queue.filter(x => x.id >= 2000).length,
+      // dashboard
+      communes: this.COMMUNES, rows, kpis, communeBars, maj: "aujourd'hui, 11 h 40",
+      // moderation
+      queue, modStats, queueEmpty: st.queue.length === 0, queueHasItems: st.queue.length > 0,
+      valider: () => this.decide("valide"), corriger: () => this.decide("corrige"),
+      rejeter: () => this.setState({ rejectOpen: true }), rejectOpen: st.rejectOpen,
+      motifs: this.MOTIFS.map(m => ({ label: m, on: () => this.decide("rejet") })),
+      // campagne
+      facts, impact, kit, participants: this.fmt(st.participants),
+      objectifTxt: "2 500 participants et 300 relevés d'huile de palme sur les 3 communes avant le 30 septembre.",
+      objectifW: Math.min(Math.round((st.participants / 2500) * 100), 100) + "%",
+      participer: () => this.setState(s => s.joined ? {} : { joined: true, participants: s.participants + 1 }),
+      participerLabel: st.joined ? "✓ Tu participes" : "Je participe",
+      participerBg: st.joined ? "#0f8a6a" : "#14213d",
+      plafondY: yOf(huile.plafond).toFixed(1) + "%",
+      seuilTxt: "cette campagne cible un produit et une pratique tarifaire, non une marque identifiable — RG-5.2 n'est pas déclenchée. Base de preuve : " + nHuile + " relevés validés sur 3 communes."
+    }, curVals);
+  }
+}
+
+</script>
+</body>
+</html>
