@@ -254,9 +254,9 @@ export function Bientot({
       </section>
 
       <footer style={s("border-top:1px solid var(--bordure); padding:20px 28px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap; font-size:13px; color:var(--tertiaire);")}>
-        <span>30JPLJP · une campagne citoyenne</span>
+        <span>Yombalco · 30JPLJP · une campagne citoyenne</span>
         <span style={s("color:var(--desactive-fond);")}>·</span>
-        <span>Sénégal — plateforme citoyenne de suivi des prix</span>
+        <span>Sénégal - plateforme citoyenne de suivi des prix</span>
       </footer>
     </div>
   );
