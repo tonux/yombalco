@@ -23,13 +23,21 @@ const OBJET = "Ton inscription à la campagne est enregistrée";
 const APERCU =
   "Nous avons bien reçu ton adresse. Le plan d'action suit dès sa publication.";
 
-/* Le drapeau du panier, dans les proportions de la charte. Il est décrit en
-   tableau et non en dégradé : Outlook ignore `linear-gradient`, et trois
-   cellules colorées donnent le même résultat partout. */
+/* Le drapeau du panier, dans les proportions de la charte, l'étoile verte au
+   centre du jaune. Il est décrit en tableau et non en dégradé : Outlook ignore
+   `linear-gradient`, et trois cellules colorées donnent le même résultat
+   partout.
+
+   L'étoile est le caractère ★ (U+2605), pas une image : Gmail refuse les
+   images en data-URI, et une image hébergée resterait un cadre vide tant que
+   le destinataire n'a pas autorisé l'affichage — or c'est justement la
+   première chose qu'il voit. Un glyphe, lui, s'affiche toujours. */
+const RUBAN_H = 12; /* 8 px sur la page ; l'étoile a besoin de la place. */
+
 const RUBAN = [
-  { couleur: "#00783a", part: "40%" },
-  { couleur: "#f8c000", part: "34%" },
-  { couleur: "#e00810", part: "26%" },
+  { couleur: "#00783a", part: "40%", etoile: false },
+  { couleur: "#f8c000", part: "34%", etoile: true },
+  { couleur: "#e00810", part: "26%", etoile: false },
 ];
 
 const CORPS = [
@@ -60,9 +68,12 @@ function html(email: string) {
       `<p style="margin:0 0 16px; font-size:16px; line-height:1.6; color:#3a3d37;">${p}</p>`,
   ).join("");
 
-  const bandes = RUBAN.map(
-    (b) =>
-      `<td width="${b.part}" style="background:${b.couleur}; height:8px; font-size:0; line-height:0;">&nbsp;</td>`,
+  /* `mso-line-height-rule:exactly` : sans lui, Outlook arrondit l'interligne
+     et l'étoile fait grossir la bande d'un ou deux pixels. */
+  const bandes = RUBAN.map((b) =>
+    b.etoile
+      ? `<td width="${b.part}" align="center" valign="middle" style="background:${b.couleur}; height:${RUBAN_H}px; font-family:${PILE}; font-size:11px; line-height:${RUBAN_H}px; mso-line-height-rule:exactly; color:#00783a;">&#9733;</td>`
+      : `<td width="${b.part}" style="background:${b.couleur}; height:${RUBAN_H}px; font-size:0; line-height:0;">&nbsp;</td>`,
   ).join("");
 
   return `<!doctype html>
