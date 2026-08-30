@@ -6,6 +6,7 @@ import { ETAT_INITIAL } from "@/lib/inscription";
 import { s, sx } from "@/lib/poc/style";
 import { Verrouillage } from "@/components/poc/logo";
 import { CompteARebours } from "@/components/bientot/compte-a-rebours";
+import { Programme } from "@/components/bientot/programme";
 
 /** Publication d'origine, citée telle quelle. */
 const SOURCE = {
@@ -213,11 +214,15 @@ export function Bientot({
         </p>
       </main>
 
+      {/* Le programme de la semaine passe avant la citation : c'est le seul
+          contenu daté de la page, il périme, l'appel non. */}
+      <Programme />
+
       {/* L'appel, cité tel qu'il a été publié. Il vit sous la hauteur d'écran :
           la maquette tient en un plein écran, le texte source ne doit pas le
           rompre, mais il n'a pas à disparaître pour autant. */}
       <section style={s("width:100%; max-width:680px; margin:0 auto; padding:0 28px 56px;")}>
-        <figure style={s(CARTE + " margin:0; padding:26px 28px; animation:jp-monte .8s cubic-bezier(.16,1,.3,1) 1.4s both;")}>
+        <figure style={s(CARTE + " margin:0; padding:26px 28px; animation:jp-monte .8s cubic-bezier(.16,1,.3,1) 1.55s both;")}>
           <blockquote style={s("margin:0; display:flex; flex-direction:column; gap:14px;")}>
             {APPEL.map((paragraphe) => (
               <p
