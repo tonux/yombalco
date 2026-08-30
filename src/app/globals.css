@@ -10,8 +10,10 @@
   --vert-tres-clair: #f1f8f3;
   --vert-bordure: #b8dcc4;
 
-  --jaune: #f8c000;           /* campagne, mobilisation — ne porte que du noir */
-  --jaune-fonce: #e0ac00;
+  /* Relevé sur le jaune du logo, qui est la référence : la pastille et le
+     ruban se lisent à côté de lui, un écart s'y voit. */
+  --jaune: #fdc003;           /* campagne, mobilisation — ne porte que du noir */
+  --jaune-fonce: #e5ae02;
   --jaune-clair: #fef8e3;
   --jaune-bordure: #f2de9c;
   --jaune-texte: #8a6a00;

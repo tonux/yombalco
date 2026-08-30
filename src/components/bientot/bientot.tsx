@@ -71,7 +71,7 @@ function Marque({ src }: { src: string | null }) {
           intensité au lieu de son état le plus discret. */}
       <div
         aria-hidden="true"
-        style={s("position:absolute; inset:6% 8%; border-radius:50%; background:radial-gradient(closest-side, rgba(248,192,0,.30), rgba(248,192,0,0) 70%); filter:blur(18px); opacity:.35; animation:jp-halo 5.5s ease-in-out 1.2s infinite;")}
+        style={s("position:absolute; inset:6% 8%; border-radius:50%; background:radial-gradient(closest-side, rgba(253,192,3,.30), rgba(253,192,3,0) 70%); filter:blur(18px); opacity:.35; animation:jp-halo 5.5s ease-in-out 1.2s infinite;")}
       />
 
       <div style={s("position:relative; animation:jp-respire 6s ease-in-out 1.2s infinite;")}>

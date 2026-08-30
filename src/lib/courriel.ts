@@ -36,7 +36,7 @@ const RUBAN_H = 12; /* 8 px sur la page ; l'étoile a besoin de la place. */
 
 const RUBAN = [
   { couleur: "#00783a", part: "40%", etoile: false },
-  { couleur: "#f8c000", part: "34%", etoile: true },
+  { couleur: "#fdc003", part: "34%", etoile: true },
   { couleur: "#e00810", part: "26%", etoile: false },
 ];
 
@@ -53,20 +53,45 @@ const PIED =
 
 /* Les guillemets et les chevrons sont les seuls caractères capables de casser
    le balisage ; l'adresse est la seule donnée venue du visiteur qui y entre. */
-const echapper = (texte: string) =>
+export const echapper = (texte: string) =>
   texte
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const PILE = "Helvetica, Arial, sans-serif";
+export const PILE = "Helvetica, Arial, sans-serif";
 
-function html(email: string) {
-  const paragraphes = CORPS.map(
-    (p) =>
-      `<p style="margin:0 0 16px; font-size:16px; line-height:1.6; color:#3a3d37;">${p}</p>`,
-  ).join("");
+/**
+ * L'enveloppe commune à tous les messages de la campagne : le drapeau, le
+ * verrouillage, le titre, le corps, le pied.
+ *
+ * Elle est partagée avec les envois du backoffice plutôt que recopiée : la
+ * charte n'a qu'une définition, et une campagne qui arriverait dans une autre
+ * mise en page que la confirmation ferait douter le lecteur de son origine —
+ * ce qui est exactement ce qu'un filtre anti-hameçonnage lui apprend à faire.
+ */
+export function enveloppe({
+  objet,
+  apercu,
+  titre,
+  paragraphes,
+  pied,
+}: {
+  objet: string;
+  apercu: string;
+  titre: string;
+  /** Déjà échappés et prêts à poser : l'appelant décide de leur contenu. */
+  paragraphes: string[];
+  /** Bloc de pied, en HTML : il porte le motif de réception et l'adresse. */
+  pied: string;
+}) {
+  const corps = paragraphes
+    .map(
+      (p) =>
+        `<p style="margin:0 0 16px; font-size:16px; line-height:1.6; color:#3a3d37;">${p}</p>`,
+    )
+    .join("");
 
   /* `mso-line-height-rule:exactly` : sans lui, Outlook arrondit l'interligne
      et l'étoile fait grossir la bande d'un ou deux pixels. */
@@ -79,9 +104,9 @@ function html(email: string) {
   return `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${OBJET}</title></head>
+<title>${echapper(objet)}</title></head>
 <body style="margin:0; padding:0; background:#f4f5f4;">
-<div style="display:none; max-height:0; overflow:hidden; opacity:0; mso-hide:all;">${APERCU}</div>
+<div style="display:none; max-height:0; overflow:hidden; opacity:0; mso-hide:all;">${echapper(apercu)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f5f4;">
 <tr><td align="center" style="padding:32px 16px;">
   <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%; max-width:560px; background:#ffffff; border:1px solid #e2e4e1; border-radius:14px; overflow:hidden;">
@@ -92,17 +117,26 @@ function html(email: string) {
       <!-- Le verrouillage garde sa casse chameau : la charte interdit de le
            réécrire, une capitale forcée le défigurerait. -->
       <p style="margin:0 0 20px; font-family:${PILE}; font-size:14px; font-weight:bold; letter-spacing:.01em; color:#00783a;">#30JoursPourLeJustePrix</p>
-      <h1 style="margin:0 0 20px; font-family:${PILE}; font-size:26px; font-weight:bold; line-height:1.2; color:#0a0a0a;">Ton inscription est enregistrée.</h1>
-      <div style="font-family:${PILE};">${paragraphes}</div>
+      <h1 style="margin:0 0 20px; font-family:${PILE}; font-size:26px; font-weight:bold; line-height:1.2; color:#0a0a0a;">${echapper(titre)}</h1>
+      <div style="font-family:${PILE};">${corps}</div>
       <p style="margin:24px 0 0; font-family:${PILE}; font-size:16px; line-height:1.6; color:#3a3d37;">À bientôt,<br><strong>L'équipe #30JoursPourLeJustePrix</strong></p>
     </td></tr>
     <tr><td style="padding:20px 28px; border-top:1px solid #eeefed; font-family:${PILE}; font-size:12.5px; line-height:1.5; color:#8a8d87;">
-      ${PIED}<br><br>Adresse inscrite : ${echapper(email)}
+      ${pied}
     </td></tr>
   </table>
 </td></tr></table>
 </body></html>`;
 }
+
+const html = (email: string) =>
+  enveloppe({
+    objet: OBJET,
+    apercu: APERCU,
+    titre: "Ton inscription est enregistrée.",
+    paragraphes: CORPS,
+    pied: `${PIED}<br><br>Adresse inscrite : ${echapper(email)}`,
+  });
 
 /* La version texte n'est pas une politesse : sans elle, les filtres anti-spam
    pénalisent un message qui n'existe qu'en HTML. */
@@ -124,7 +158,7 @@ function texte(email: string) {
 }
 
 /* « Nom <adresse> » ou « adresse » toute nue : on ne garde que l'adresse. */
-const adresseSeule = (expediteur: string) =>
+export const adresseSeule = (expediteur: string) =>
   expediteur.match(/<([^>]+)>/)?.[1]?.trim() ?? expediteur.trim();
 
 /**
