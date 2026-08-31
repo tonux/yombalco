@@ -8,8 +8,7 @@
  * autant de réglages que ces quarante lignes.
  */
 
-/** Même forme que celle du formulaire public : on refuse l'évidemment faux. */
-const FORME_EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+import { estAdresseValide, normaliserAdresse } from "@/lib/adresse";
 
 /** Ce qui ressemble à un en-tête de colonne d'adresses, en français comme en anglais. */
 const ENTETE_EMAIL = /^(e[-\s]?mail|mail|adresse|address|courriel)$/i;
@@ -80,7 +79,7 @@ export function lireCsv(contenu: string): LectureCsv {
      fréquent. */
   const colonne = premiere.findIndex((c) => ENTETE_EMAIL.test(c));
   const aUnEntete =
-    colonne !== -1 || premiere.every((c) => !FORME_EMAIL.test(c));
+    colonne !== -1 || premiere.every((c) => !estAdresseValide(c));
   const debut = aUnEntete ? 1 : 0;
 
   const emails: string[] = [];
@@ -93,9 +92,11 @@ export function lireCsv(contenu: string): LectureCsv {
     const candidats =
       colonne !== -1 ? [cellules[colonne] ?? ""] : cellules;
 
+    /* La normalisation est celle de l'envoi : ce qui entre en base doit
+       pouvoir partir chez Resend sans être rejeté. */
     const trouve = candidats
-      .map((c) => c.trim().toLowerCase())
-      .find((c) => c.length <= 254 && FORME_EMAIL.test(c));
+      .map((c) => normaliserAdresse(c))
+      .find((c): c is string => c !== null);
 
     if (!trouve) {
       // Une ligne vide n'est pas un rejet à signaler, juste du remplissage.

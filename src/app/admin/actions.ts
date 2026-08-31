@@ -15,6 +15,7 @@ import {
   type Message,
 } from "@/lib/admin/campagne";
 import { lireCsv } from "@/lib/admin/csv";
+import { estAdresseValide, normaliserAdresse } from "@/lib/adresse";
 import { exigerSession, fermerSession, ouvrirSession } from "@/lib/admin/session";
 import type { EtatConnexion, EtatEnvoi, EtatImport } from "@/lib/admin/etats";
 
@@ -127,26 +128,68 @@ export async function envoyer(message: Message): Promise<EtatEnvoi> {
     const titre = message.titre.trim();
     const corps = message.corps.trim();
     if (!objet || !titre || !corps) {
-      return { statut: "erreur", envoyes: 0, restants: -1, message: "Message incomplet." };
+      return {
+        statut: "erreur",
+        envoyes: 0,
+        ecartees: 0,
+        exemples: [],
+        restants: -1,
+        message: "Message incomplet.",
+      };
     }
 
     const tranche = await trancheEnAttente(TAILLE_TRANCHE);
     if (!tranche.length) {
-      return { statut: "fini", envoyes: 0, restants: 0, message: "File vide." };
+      return {
+        statut: "fini",
+        envoyes: 0,
+        ecartees: 0,
+        exemples: [],
+        restants: 0,
+        message: "File vide.",
+      };
     }
 
-    const resultat = await envoyerTranche(
-      tranche.map((a) => a.email),
-      { objet, titre, corps },
-    );
+    /* Le tri a lieu ici parce que c'est ici qu'on connaît les identifiants. Une
+       adresse malformée ne deviendra jamais envoyable : la laisser en attente
+       la ferait revenir en tête de chaque tranche suivante — la file
+       n'avancerait plus. On la sort donc de la file comme les autres, et on la
+       signale à l'opérateur pour qu'il la corrige dans le CMS. */
+    const valides = tranche.filter((a) => estAdresseValide(a.email));
+    const ecartees = tranche.filter((a) => !estAdresseValide(a.email));
+
+    const resultat = valides.length
+      ? await envoyerTranche(
+          valides.map((a) => a.email),
+          { objet, titre, corps },
+        )
+      : { envoyes: 0, ecartees: [], erreur: null };
+
+    if (ecartees.length) {
+      console.error(
+        `[campagne] ${ecartees.length} adresse(s) écartée(s) : ${ecartees
+          .map((a) => JSON.stringify(a.email))
+          .join(", ")}`,
+      );
+    }
 
     if (resultat.erreur) {
-      /* Rien n'est marqué : la tranche reste en attente et repartira telle
-         quelle à la reprise. Marquer avant d'être sûr, c'est perdre des
-         destinataires en silence. */
+      /* L'envoi a échoué : rien de ce qui devait partir n'est marqué, la
+         tranche repartira telle quelle à la reprise. Marquer avant d'être sûr,
+         c'est perdre des destinataires en silence. Les écartées, elles, sont
+         sorties quand même — aucune reprise ne les rendra envoyables, et sans
+         cela la file resterait bloquée sur elles. */
+      if (ecartees.length) {
+        await marquer(
+          ecartees.map((a) => a.id),
+          true,
+        );
+      }
       return {
         statut: "erreur",
         envoyes: 0,
+        ecartees: ecartees.length,
+        exemples: ecartees.slice(0, 5).map((a) => a.email),
         restants: -1,
         message: resultat.erreur,
       };
@@ -166,6 +209,8 @@ export async function envoyer(message: Message): Promise<EtatEnvoi> {
     return {
       statut: reste.length ? "encours" : "fini",
       envoyes: resultat.envoyes,
+      ecartees: ecartees.length,
+      exemples: ecartees.slice(0, 5).map((a) => a.email),
       restants: reste.length ? -1 : 0,
       message: null,
     };
@@ -174,6 +219,8 @@ export async function envoyer(message: Message): Promise<EtatEnvoi> {
     return {
       statut: "erreur",
       envoyes: 0,
+      ecartees: 0,
+      exemples: [],
       restants: -1,
       message: cause instanceof Error ? cause.message : "Envoi impossible.",
     };
@@ -223,7 +270,16 @@ export async function essai(
 ): Promise<{ erreur: string | null }> {
   try {
     await exigerSession();
-    const resultat = await envoyerTranche([destinataire.trim().toLowerCase()], {
+
+    /* Le contrôle est refait ici pour nommer la cause : l'essai sert justement
+       à vérifier avant l'envoi de masse, un « aucune adresse valide » y serait
+       une énigme. */
+    const cible = normaliserAdresse(destinataire);
+    if (!cible) {
+      return { erreur: "Cette adresse n'a pas une forme valide." };
+    }
+
+    const resultat = await envoyerTranche([cible], {
       objet: message.objet.trim(),
       titre: message.titre.trim(),
       corps: message.corps.trim(),

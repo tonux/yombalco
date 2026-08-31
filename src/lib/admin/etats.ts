@@ -28,6 +28,10 @@ export type EtatImport = {
 export type EtatEnvoi = {
   statut: "encours" | "fini" | "erreur";
   envoyes: number;
+  /** Adresses malformées sorties de la file sans envoi : elles sont à corriger au CMS. */
+  ecartees: number;
+  /** Quelques-unes, telles qu'elles sont en base, pour les retrouver. */
+  exemples: string[];
   /** -1 quand le nombre exact n'a pas été recompté : l'interface le décompte. */
   restants: number;
   message: string | null;

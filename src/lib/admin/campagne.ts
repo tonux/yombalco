@@ -9,6 +9,7 @@
  * sorties de la file et la reprise repart exactement où l'on s'était arrêté.
  * Personne ne reçoit deux fois.
  */
+import { trier } from "@/lib/adresse";
 import { adresseSeule, echapper, enveloppe } from "@/lib/courriel";
 
 const RESEND_LOT = "https://api.resend.com/emails/batch";
@@ -72,11 +73,22 @@ function texte(message: Message, email: string, desinscription: string) {
   ].join("\n");
 }
 
-export type ResultatTranche = { envoyes: number; erreur: string | null };
+export type ResultatTranche = {
+  envoyes: number;
+  /** Adresses écartées avant l'appel : elles n'ont rien reçu et ne recevront rien. */
+  ecartees: string[];
+  erreur: string | null;
+};
 
 /**
  * Envoie une tranche. Chaque destinataire reçoit son propre message : le lot de
  * Resend n'est pas une copie carbone, il n'expose aucune adresse aux autres.
+ *
+ * Les adresses sont triées avant l'appel, et c'est la seule protection qui
+ * vaille : Resend valide le lot entier avant d'expédier quoi que ce soit, donc
+ * une seule adresse malformée fait répondre 422 pour les cent messages. Le tri
+ * est refait ici même si l'appelant l'a déjà fait — c'est la dernière porte
+ * avant l'API, elle doit tenir toute seule.
  */
 export async function envoyerTranche(
   destinataires: string[],
@@ -87,15 +99,30 @@ export async function envoyerTranche(
   if (!cle || !expediteur) {
     return {
       envoyes: 0,
+      ecartees: [],
       erreur: `Configuration incomplète : ${!cle ? "RESEND_API_KEY" : "MAIL_EXPEDITEUR"} absent.`,
     };
   }
-  if (!destinataires.length) return { envoyes: 0, erreur: null };
+
+  const { valides, ecartees } = trier(destinataires);
+
+  /* Un lot vide est lui aussi refusé par l'API : quand toute la tranche est
+     écartée, il n'y a rien à demander. L'appelant reçoit la liste et fait
+     avancer sa file. */
+  if (!valides.length) {
+    return {
+      envoyes: 0,
+      ecartees,
+      erreur: destinataires.length
+        ? "Aucune adresse valide dans cette tranche."
+        : null,
+    };
+  }
 
   const desinscription = adresseSeule(process.env.MAIL_REPONSE || expediteur);
   const blocs = paragraphes(message.corps);
 
-  const lot = destinataires.map((email) => ({
+  const lot = valides.map((email) => ({
     from: expediteur,
     to: [email],
     subject: message.objet,
@@ -136,13 +163,17 @@ export async function envoyerTranche(
         reponse.status === 429
           ? "Plafond d'envoi Resend atteint. Reprends plus tard : la file garde sa place."
           : `Resend a répondu ${reponse.status}. ${detail.slice(0, 200)}`;
-      return { envoyes: 0, erreur: cause };
+      return { envoyes: 0, ecartees, erreur: cause };
     }
 
-    return { envoyes: destinataires.length, erreur: null };
+    return { envoyes: valides.length, ecartees, erreur: null };
   } catch (cause) {
     console.error("[campagne] envoi impossible :", cause);
-    return { envoyes: 0, erreur: "Envoi impossible : réseau ou délai dépassé." };
+    return {
+      envoyes: 0,
+      ecartees,
+      erreur: "Envoi impossible : réseau ou délai dépassé.",
+    };
   }
 }
 

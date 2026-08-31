@@ -1,5 +1,6 @@
 "use server";
 
+import { normaliserAdresse } from "@/lib/adresse";
 import { confirmerInscription } from "@/lib/courriel";
 import type { EtatInscription } from "@/lib/inscription";
 
@@ -15,9 +16,6 @@ const CMS = "https://cms.communautesenegalaise.com/items/yombal_register";
 
 /** Au-delà, on rend la main au visiteur plutôt que de le laisser attendre. */
 const DELAI_MS = 10_000;
-
-/** Volontairement permissif : on refuse l'évidemment faux, pas l'inhabituel. */
-const FORME_EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 
 const OK: EtatInscription = {
   statut: "ok",
@@ -91,14 +89,17 @@ export async function inscrire(
   // comme si tout allait bien plutôt que de lui signaler qu'il est repéré.
   if (donnees.get("site")) return { statut: "ok", message: "C'est noté." };
 
-  const email = String(donnees.get("email") ?? "")
-    .trim()
-    .toLowerCase();
-
-  if (!email) {
+  const saisie = String(donnees.get("email") ?? "").trim();
+  if (!saisie) {
     return { statut: "invalide", message: "Indique une adresse e-mail." };
   }
-  if (email.length > 254 || !FORME_EMAIL.test(email)) {
+
+  /* Le même contrôle que l'import et que l'envoi : ce qui entre en base doit
+     pouvoir en ressortir vers Resend, qui refuse un lot entier de cent
+     messages pour une seule adresse malformée. Le visiteur est prévenu tout de
+     suite — c'est le seul moment où quelqu'un peut encore corriger la sienne. */
+  const email = normaliserAdresse(saisie);
+  if (!email) {
     return {
       statut: "invalide",
       message: "Cette adresse ne semble pas valide. Vérifie-la.",

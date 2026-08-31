@@ -155,6 +155,10 @@ function Envoi({ t, rafraichir }: { t: Tableau; rafraichir: () => void }) {
 
   const [enCours, setEnCours] = useState(false);
   const [faits, setFaits] = useState(0);
+  const [ecartees, setEcartees] = useState<{
+    nombre: number;
+    exemples: string[];
+  }>({ nombre: 0, exemples: [] });
   const [journal, setJournal] = useState<string | null>(null);
   const [rendu, setRendu] = useState<string | null>(null);
   const [transition, lancerTransition] = useTransition();
@@ -180,11 +184,23 @@ function Envoi({ t, rafraichir }: { t: Tableau; rafraichir: () => void }) {
     arret.current = false;
     setEnCours(true);
     setFaits(0);
+    setEcartees({ nombre: 0, exemples: [] });
     setJournal(null);
 
     let total = 0;
+    /* Les adresses malformées sont comptées sur toute la campagne et non par
+       tranche : sur trois mille lignes, elles arrivent une par une et un
+       message par tranche noierait le reste. Les premières rencontrées sont
+       gardées telles quelles, ce sont elles qu'on ira corriger au CMS. */
+    let ecartees = 0;
+    let exemples: string[] = [];
+
     for (;;) {
       const r = await envoyer(message);
+
+      ecartees += r.ecartees;
+      exemples = [...exemples, ...r.exemples].slice(0, 5);
+      setEcartees({ nombre: ecartees, exemples });
 
       if (r.statut === "erreur") {
         setJournal(`Arrêté après ${total} envois — ${r.message}`);
@@ -334,6 +350,33 @@ function Envoi({ t, rafraichir }: { t: Tableau; rafraichir: () => void }) {
 
       {enCours && (
         <Progression faits={faits} total={t.enAttente} restants={aEnvoyer} />
+      )}
+
+      {/* Les adresses malformées sont sorties de la file sans envoi : sans ce
+          bloc, l'opérateur verrait un compteur d'envoyés inférieur au nombre
+          d'abonnés sans jamais savoir pourquoi. */}
+      {ecartees.nombre > 0 && (
+        <div
+          style={s("margin:14px 0 0; padding:12px 14px; border-radius:var(--r-bloc); background:var(--jaune-clair); color:var(--jaune-texte); font-size:13.5px; line-height:1.55;")}
+        >
+          <strong>
+            {ecartees.nombre} adresse{ecartees.nombre > 1 ? "s" : ""} écartée
+            {ecartees.nombre > 1 ? "s" : ""} — forme invalide, aucun message
+            envoyé.
+          </strong>
+          <br />
+          Elles sont sorties de la file pour ne pas la bloquer. À corriger dans
+          le CMS, puis à réarmer si tu veux les servir.
+          {ecartees.exemples.length > 0 && (
+            <>
+              <br />
+              <span style={s("font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;")}>
+                {ecartees.exemples.join(" · ")}
+                {ecartees.nombre > ecartees.exemples.length ? " …" : ""}
+              </span>
+            </>
+          )}
+        </div>
       )}
 
       {journal && (
