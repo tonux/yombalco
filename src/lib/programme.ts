@@ -22,11 +22,19 @@ export type RendezVous = {
   heure?: string;
 };
 
-export type Jour = { jour: string; ton: Ton; rendezVous: RendezVous[] };
+export type Jour = {
+  /** La date, en ISO. Le nom du jour en découle — voir `nomDuJour`. */
+  date: string;
+  ton: Ton;
+  rendezVous: RendezVous[];
+};
+
+/** Le premier jour de la campagne, celui qui ouvre les trente. */
+export const DEBUT = "2026-08-31";
 
 export const PROGRAMME: Jour[] = [
   {
-    jour: "Lundi",
+    date: "2026-08-31",
     ton: "vert",
     rendezVous: [
       { canal: "Xalaat TV", format: "Matinale" },
@@ -34,7 +42,7 @@ export const PROGRAMME: Jour[] = [
     ],
   },
   {
-    jour: "Mardi",
+    date: "2026-09-01",
     ton: "jaune",
     rendezVous: [
       { canal: "Al Jazeera", format: "Documentaire sur la vie chère" },
@@ -42,21 +50,52 @@ export const PROGRAMME: Jour[] = [
     ],
   },
   {
-    jour: "Jeudi",
+    date: "2026-09-03",
     ton: "jaune",
     rendezVous: [{ canal: "Instagram", format: "Live" }],
   },
   {
-    jour: "Vendredi",
+    date: "2026-09-04",
     ton: "vert",
     rendezVous: [{ canal: "TikTok", format: "Live avec Pape Gaye US" }],
   },
   {
-    jour: "Samedi",
+    date: "2026-09-05",
     ton: "rouge",
     rendezVous: [{ canal: "X", format: "Space sur la vie chère" }],
   },
 ];
+
+/*
+ * Le nom du jour n'est pas écrit à côté de sa date : il en est déduit.
+ *
+ * Les deux dans les données, c'est la garantie qu'un jour finira par mentir —
+ * une date décalée d'un rendez-vous reporté, le nom resté sur l'ancien. Ici,
+ * la date est la seule chose à corriger.
+ *
+ * Tout est lu en UTC : la même chaîne doit donner le même jour sur le serveur
+ * qui rend la page, dans le processus qui compose le courriel et dans le
+ * navigateur du lecteur, quel que soit son fuseau.
+ */
+const enFrancais = (options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", ...options });
+
+const SEMAINE = enFrancais({ weekday: "long" });
+const JOUR_MOIS = enFrancais({ day: "numeric", month: "long" });
+
+/* Midi plutôt que minuit : aucune bascule d'heure ne peut faire glisser la
+   date d'un jour, quelle que soit la manière dont elle est relue. */
+const instant = (iso: string) => new Date(`${iso}T12:00:00Z`);
+
+const capitale = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
+
+/** « Lundi », « Mardi »… — la capitale est celle d'un début de ligne. */
+export const nomDuJour = (iso: string): string =>
+  capitale(SEMAINE.format(instant(iso)));
+
+/** « 31 août », « 1er septembre » — le premier du mois est ordinal en français. */
+export const dateCourte = (iso: string): string =>
+  JOUR_MOIS.format(instant(iso)).replace(/^1 /, "1er ");
 
 /** « 2STV — Direct, 22h » : la forme d'une ligne quand rien ne peut être mis en page. */
 export const ligneRendezVous = ({ canal, format, heure }: RendezVous): string =>

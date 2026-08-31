@@ -7,7 +7,9 @@
  */
 
 import {
+  dateCourte,
   ligneRendezVous,
+  nomDuJour,
   PROGRAMME,
   SITE,
   VERROUILLAGE,
@@ -92,8 +94,8 @@ const TEINTE: Record<Ton, string> = {
  * pour l'étoile du ruban : une image reste un cadre vide tant que le
  * destinataire n'a pas autorisé l'affichage.
  */
-const jourHtml = ({ jour, ton, rendezVous }: Jour) =>
-  `<span style="color:${TEINTE[ton]};">&#9679;</span> <strong style="color:#0a0a0a;">${echapper(jour)}</strong><br>` +
+const jourHtml = ({ date, ton, rendezVous }: Jour) =>
+  `<span style="color:${TEINTE[ton]};">&#9679;</span> <strong style="color:#0a0a0a;">${echapper(nomDuJour(date))}</strong> <span style="color:#8a8d87;">${echapper(dateCourte(date))}</span><br>` +
   rendezVous
     .map((r) => `&nbsp;&nbsp;${echapper(ligneRendezVous(r))}`)
     .join("<br>");
@@ -112,8 +114,10 @@ const CORPS_TEXTE = [
   ...OUVERTURE,
   "AU PROGRAMME",
   ...PROGRAMME.map(
-    ({ jour, rendezVous }) =>
-      `${jour}\n${rendezVous.map((r) => `  - ${ligneRendezVous(r)}`).join("\n")}`,
+    ({ date, rendezVous }) =>
+      `${nomDuJour(date)} ${dateCourte(date)}\n${rendezVous
+        .map((r) => `  - ${ligneRendezVous(r)}`)
+        .join("\n")}`,
   ),
   ...CLOTURE,
   SITE,

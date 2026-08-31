@@ -1,4 +1,4 @@
-import { PROGRAMME, type Ton } from "@/lib/programme";
+import { dateCourte, nomDuJour, PROGRAMME, type Ton } from "@/lib/programme";
 import { s, sx } from "@/lib/poc/style";
 
 /**
@@ -48,6 +48,13 @@ const JOUR =
   " font-weight:800; letter-spacing:.1em; text-transform:uppercase;" +
   " color:var(--noir); line-height:1.35;";
 
+/* La date suit le jour sans le concurrencer : c'est le nom du jour qu'on
+   cherche du regard, la date confirme. Elle garde sa casse — « 31 août » en
+   capitales se lirait comme un second titre. */
+const DATE =
+  "margin-left:7px; font-weight:600; font-size:12px; letter-spacing:.02em;" +
+  " text-transform:none; color:var(--tertiaire);";
+
 const CANAL =
   "font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:15px;" +
   " font-weight:700; letter-spacing:-.01em; color:var(--noir);";
@@ -82,9 +89,9 @@ export function Programme() {
         </h3>
 
         <ol style={s("margin:18px 0 0; padding:0; list-style:none;")}>
-          {PROGRAMME.map(({ jour, ton, rendezVous }, i) => (
+          {PROGRAMME.map(({ date, ton, rendezVous }, i) => (
             <li
-              key={jour}
+              key={date}
               style={sx(ETAPE, {
                 // Le dernier jour n'a rien à annoncer en dessous : pas de
                 // retombée sous son point, la liste s'arrête net.
@@ -99,7 +106,12 @@ export function Programme() {
                 style={sx(POINT, { background: COULEUR[ton] })}
               />
 
-              <div style={s(JOUR)}>{jour}</div>
+              <div style={s(JOUR)}>
+                {nomDuJour(date)}
+                <time dateTime={date} style={s(DATE)}>
+                  {dateCourte(date)}
+                </time>
+              </div>
 
               <ul style={s("margin:9px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px;")}>
                 {rendezVous.map(({ canal, format, heure }) => (
