@@ -1,3 +1,4 @@
+import { PROGRAMME, type Ton } from "@/lib/programme";
 import { s, sx } from "@/lib/poc/style";
 
 /**
@@ -19,49 +20,11 @@ import { s, sx } from "@/lib/poc/style";
  * toujours écrit — donc elles restent décoratives pour les lecteurs d'écran.
  */
 
-type Ton = "vert" | "jaune" | "rouge";
-
-type RendezVous = { canal: string; format: string; heure?: string };
-
 const COULEUR: Record<Ton, string> = {
   vert: "var(--vert)",
   jaune: "var(--jaune)",
   rouge: "var(--rouge)",
 };
-
-const PROGRAMME: { jour: string; ton: Ton; rendezVous: RendezVous[] }[] = [
-  {
-    jour: "Lundi",
-    ton: "vert",
-    rendezVous: [
-      { canal: "Xalaat TV", format: "Matinale" },
-      { canal: "2STV", format: "Direct", heure: "22h" },
-    ],
-  },
-  {
-    jour: "Mardi",
-    ton: "jaune",
-    rendezVous: [
-      { canal: "Al Jazeera", format: "Documentaire sur la vie chère" },
-      { canal: "Média 18", format: "Matinale", heure: "dès 12h" },
-    ],
-  },
-  {
-    jour: "Jeudi",
-    ton: "jaune",
-    rendezVous: [{ canal: "Instagram", format: "Live" }],
-  },
-  {
-    jour: "Vendredi",
-    ton: "vert",
-    rendezVous: [{ canal: "TikTok", format: "Live avec Pape Gaye US" }],
-  },
-  {
-    jour: "Samedi",
-    ton: "rouge",
-    rendezVous: [{ canal: "X", format: "Space sur la vie chère" }],
-  },
-];
 
 const CARTE =
   "background:var(--carte); border:var(--trait-fin) solid var(--bordure);" +

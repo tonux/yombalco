@@ -6,22 +6,43 @@
  * plus n'apporterait rien ici.
  */
 
+import {
+  ligneRendezVous,
+  PROGRAMME,
+  SITE,
+  VERROUILLAGE,
+  type Jour,
+  type Ton,
+} from "@/lib/programme";
+
 const RESEND = "https://api.resend.com/emails";
 
 /** Au-delà, on abandonne l'envoi — l'inscription, elle, est déjà enregistrée. */
 const DELAI_MS = 10_000;
 
+/* Les guillemets et les chevrons sont les seuls caractères capables de casser
+   le balisage. Déclaré avant tout le reste parce que le corps du message s'en
+   sert dès l'évaluation du module, et qu'un `const` ne remonte pas. */
+export const echapper = (texte: string) =>
+  texte
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
 /* Sans mot-dièse : un `#` dans un objet est un marqueur de campagne de masse
    pour les filtres, et le nôtre en portait un. Le verrouillage reste dans le
    corps, à sa place. */
-const OBJET = "Ton inscription à la campagne est enregistrée";
+const OBJET = "Découvrez notre plan d'action pour lutter contre la vie chère.";
+
+const TITRE = "La tournée médiatique commence !";
 
 /* Ligne d'aperçu, celle que la boîte de réception montre après l'objet. Sans
    elle, les clients y déversent le début du balisage. Elle est masquée dans le
    message lui-même — d'où la double précaution `display:none` + hauteur nulle,
    aucun client ne respectant la même. */
 const APERCU =
-  "Nous avons bien reçu ton adresse. Le plan d'action suit dès sa publication.";
+  "Les rendez-vous de la semaine : matinales, documentaire, lives et Space.";
 
 /* Le drapeau du panier, dans les proportions de la charte, l'étoile verte au
    centre du jaune. Il est décrit en tableau et non en dégradé : Outlook ignore
@@ -40,25 +61,69 @@ const RUBAN = [
   { couleur: "#e00810", part: "26%", etoile: false },
 ];
 
+/* Le message tient en trois temps : on salue, on annonce le programme, on
+   appelle à suivre. Le programme lui-même vient de `lib/programme`, celui-là
+   même qu'affiche la page d'attente — un horaire ne doit pas pouvoir être juste
+   sur le site et faux dans la boîte de réception. */
+const OUVERTURE = [
+  "Hello la Team,",
+  "Notre plan d'action contre la vie chère débute par une étape essentielle : informer et sensibiliser les citoyens.",
+];
+
+const CLOTURE = [
+  "Suivez les rendez-vous, participez aux échanges et partagez le programme.",
+  "Le combat pour le juste prix nous concerne tous ! 30 jours pour informer, dénoncer et agir.",
+];
+
+/* Les trois couleurs du drapeau, écrites en dur comme celles du ruban : aucun
+   client de messagerie ne lit les variables de la charte. */
+const TEINTE: Record<Ton, string> = {
+  vert: "#00783a",
+  jaune: "#e5ae02" /* le jaune de la charte est illisible sur blanc ; sa
+                      déclinaison foncée garde la couleur et le contraste. */,
+  rouge: "#e00810",
+};
+
+/**
+ * Un jour du programme, en un paragraphe : la pastille, le jour, puis ses
+ * rendez-vous à la ligne.
+ *
+ * Le point est le caractère ● et non une image, pour la raison qui vaut déjà
+ * pour l'étoile du ruban : une image reste un cadre vide tant que le
+ * destinataire n'a pas autorisé l'affichage.
+ */
+const jourHtml = ({ jour, ton, rendezVous }: Jour) =>
+  `<span style="color:${TEINTE[ton]};">&#9679;</span> <strong style="color:#0a0a0a;">${echapper(jour)}</strong><br>` +
+  rendezVous
+    .map((r) => `&nbsp;&nbsp;${echapper(ligneRendezVous(r))}`)
+    .join("<br>");
+
 const CORPS = [
-  "Merci — ton intérêt pour la campagne est bien arrivé jusqu'à nous.",
-  "Tu recevras le plan d'action complet dès sa publication, puis le lien vers la plateforme le jour de son ouverture. Rien d'autre : ton adresse ne sert qu'à cela et n'est transmise à personne.",
-  "Pendant trente jours, nous allons signaler, comparer, documenter et agir ensemble pour défendre notre pouvoir d'achat.",
+  ...OUVERTURE,
+  '<strong style="color:#0a0a0a;">Au programme :</strong>',
+  ...PROGRAMME.map(jourHtml),
+  ...CLOTURE,
+  `<a href="${SITE}" style="color:#00783a; font-weight:bold;">${SITE.replace(/^https:\/\//, "")}</a>`,
+  `<strong style="color:#00783a;">${VERROUILLAGE}</strong>`,
+];
+
+/** La même chose en clair, pour la version texte et rien d'autre. */
+const CORPS_TEXTE = [
+  ...OUVERTURE,
+  "AU PROGRAMME",
+  ...PROGRAMME.map(
+    ({ jour, rendezVous }) =>
+      `${jour}\n${rendezVous.map((r) => `  - ${ligneRendezVous(r)}`).join("\n")}`,
+  ),
+  ...CLOTURE,
+  SITE,
+  VERROUILLAGE,
 ];
 
 const PIED =
   "Tu reçois ce message parce que ton adresse vient d'être inscrite sur la page" +
   " d'attente de la campagne. Si ce n'était pas toi, réponds à ce message et" +
   " nous la retirerons.";
-
-/* Les guillemets et les chevrons sont les seuls caractères capables de casser
-   le balisage ; l'adresse est la seule donnée venue du visiteur qui y entre. */
-export const echapper = (texte: string) =>
-  texte
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 
 export const PILE = "Helvetica, Arial, sans-serif";
 
@@ -133,7 +198,7 @@ const html = (email: string) =>
   enveloppe({
     objet: OBJET,
     apercu: APERCU,
-    titre: "Ton inscription est enregistrée.",
+    titre: TITRE,
     paragraphes: CORPS,
     pied: `${PIED}<br><br>Adresse inscrite : ${echapper(email)}`,
   });
@@ -142,11 +207,11 @@ const html = (email: string) =>
    pénalisent un message qui n'existe qu'en HTML. */
 function texte(email: string) {
   return [
-    "#30JoursPourLeJustePrix",
+    VERROUILLAGE,
     "",
-    "TON INSCRIPTION EST ENREGISTRÉE.",
+    TITRE.toUpperCase(),
     "",
-    ...CORPS.flatMap((p) => [p, ""]),
+    ...CORPS_TEXTE.flatMap((p) => [p, ""]),
     "À bientôt,",
     "L'équipe #30JoursPourLeJustePrix",
     "",
