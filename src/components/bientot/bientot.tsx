@@ -65,7 +65,7 @@ function Marque({ src }: { src: string | null }) {
   }
 
   return (
-    <div style={s("position:relative; width:min(560px,86vw); animation:jp-entree 1s cubic-bezier(.16,1,.3,1) .15s both;")}>
+    <div className="jp-marque" style={s("position:relative; width:min(560px,86vw); animation:jp-entree 1s cubic-bezier(.16,1,.3,1) .15s both;")}>
       {/* Halo : un disque jaune flouté, rentré dans les marges de l'image.
           L'opacité de repos vaut celle du premier plan de l'animation — sans
           elle, une boucle coupée (mouvement réduit) le laisserait à pleine
@@ -125,98 +125,107 @@ export function Bientot({
           comme une étoile et non comme un point vert. */}
       <div style={s("height:10px; background:var(--ruban); transform-origin:left; animation:jp-barre 1.1s cubic-bezier(.2,.8,.2,1) both;")} />
 
-      <main style={s("flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:34px; padding:56px 28px 40px; text-align:center;")}>
-        <Marque src={logo} />
+      {/* Deux colonnes au-delà de 1000 px, une seule en dessous : la bascule
+          est dans `globals.css`, seul endroit où une requête média est
+          possible. L'ordre du balisage est celui du téléphone, et c'est aussi
+          celui de la lecture au clavier sur grand écran. */}
+      <div className="jp-scene">
+        <main className="jp-accueil" style={s("display:flex; flex-direction:column; align-items:center; justify-content:center; gap:34px; padding:48px 0 4px; text-align:center;")}>
+          <Marque src={logo} />
 
-        <div style={s(monte(".75s") + " display:flex; flex-direction:column; align-items:center; gap:16px; max-width:640px;")}>
-          <span style={s("display:inline-flex; align-items:center; gap:9px; border:var(--trait) solid var(--noir); border-radius:999px; padding:9px 17px; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:12.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; background:var(--jaune); color:var(--noir);")}>
-            <span
-              aria-hidden="true"
-              style={s("width:8px; height:8px; border-radius:999px; background:var(--rouge); display:block; animation:jp-battement 2.4s ease-in-out 1.6s infinite;")}
-            />
-            Plateforme en construction
-          </span>
+          <div style={s(monte(".75s") + " display:flex; flex-direction:column; align-items:center; gap:16px; max-width:640px;")}>
+            <span style={s("display:inline-flex; align-items:center; gap:9px; border:var(--trait) solid var(--noir); border-radius:999px; padding:9px 17px; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:12.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; background:var(--jaune); color:var(--noir);")}>
+              <span
+                aria-hidden="true"
+                style={s("width:8px; height:8px; border-radius:999px; background:var(--rouge); display:block; animation:jp-battement 2.4s ease-in-out 1.6s infinite;")}
+              />
+              Plateforme en construction
+            </span>
 
-          <h1 style={s("margin:0; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:clamp(30px,5.2vw,50px); font-weight:800; letter-spacing:-.035em; line-height:1.05; color:var(--noir); text-wrap:pretty;")}>
-            Trente jours pour ne plus subir la vie chère en silence
-          </h1>
-          <p style={s("margin:0; font-size:clamp(15px,2vw,18px); line-height:1.6; color:var(--texte-3); text-wrap:pretty;")}>
-            La plateforme citoyenne — observatoire des prix, vote, campagne
-            ciblée et bilan public — ouvre bientôt. Laisse ton adresse pour
-            recevoir le plan d&apos;action et l&apos;ouverture.
-          </p>
-        </div>
+            <h1 className="jp-titre" style={s("margin:0; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:clamp(30px,5.2vw,50px); font-weight:800; letter-spacing:-.035em; line-height:1.05; color:var(--noir); text-wrap:pretty;")}>
+              Trente jours pour ne plus subir la vie chère en silence
+            </h1>
+            <p style={s("margin:0; font-size:clamp(15px,2vw,18px); line-height:1.6; color:var(--texte-3); text-wrap:pretty;")}>
+              La plateforme citoyenne — observatoire des prix, vote, campagne
+              ciblée et bilan public — ouvre bientôt. Laisse ton adresse pour
+              recevoir le plan d&apos;action et l&apos;ouverture.
+            </p>
+          </div>
 
-        <div style={s(monte(".95s"))}>
-          <CompteARebours date={dateLancement} />
-        </div>
+          <div style={s(monte(".95s"))}>
+            <CompteARebours date={dateLancement} />
+          </div>
 
-        <div style={s(monte("1.1s") + " width:100%; max-width:520px; display:flex; flex-direction:column; gap:10px;")}>
-          <form
-            action={action}
-            /* `justify-content` ne sert que sur écran étroit, quand le bouton
-               passe à la ligne : il se centre sous le champ au lieu de se
-               coller à gauche. */
-            style={s("display:flex; gap:10px; flex-wrap:wrap; justify-content:center;")}
-          >
-            {/* Leurre à robots : invisible et hors du parcours au clavier. */}
-            <input
-              type="text"
-              name="site"
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden="true"
-              style={s("position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;")}
-            />
-            <label htmlFor="email" style={s("position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;")}>
-              Adresse e-mail
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email"
-              placeholder="ton@adresse.sn"
-              aria-describedby={etat.statut === "vide" ? undefined : "retour-inscription"}
-              style={s("flex:1; min-width:220px; min-height:54px; padding:0 16px; font-size:16px; font-family:inherit; border:var(--trait) solid var(--desactive-fond); border-radius:var(--r-bouton); background:var(--champ-fond); color:var(--texte); outline:none;")}
-            />
-            <button
-              type="submit"
-              disabled={enCours}
-              style={sx("min-height:54px; padding:0 24px; border-radius:var(--r-bouton); font-size:16px; font-weight:700;", {
-                background: enCours ? "var(--bordure-claire)" : "var(--vert)",
-                color: enCours ? "var(--desactive-texte)" : "#fff",
-                cursor: enCours ? "wait" : "pointer",
+          <div style={s(monte("1.1s") + " width:100%; max-width:520px; display:flex; flex-direction:column; gap:10px;")}>
+            <form
+              action={action}
+              /* `justify-content` ne sert que sur écran étroit, quand le bouton
+                 passe à la ligne : il se centre sous le champ au lieu de se
+                 coller à gauche. */
+              style={s("display:flex; gap:10px; flex-wrap:wrap; justify-content:center;")}
+            >
+              {/* Leurre à robots : invisible et hors du parcours au clavier. */}
+              <input
+                type="text"
+                name="site"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={s("position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;")}
+              />
+              <label htmlFor="email" style={s("position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;")}>
+                Adresse e-mail
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="ton@adresse.sn"
+                aria-describedby={etat.statut === "vide" ? undefined : "retour-inscription"}
+                style={s("flex:1; min-width:220px; min-height:54px; padding:0 16px; font-size:16px; font-family:inherit; border:var(--trait) solid var(--desactive-fond); border-radius:var(--r-bouton); background:var(--champ-fond); color:var(--texte); outline:none;")}
+              />
+              <button
+                type="submit"
+                disabled={enCours}
+                style={sx("min-height:54px; padding:0 24px; border-radius:var(--r-bouton); font-size:16px; font-weight:700;", {
+                  background: enCours ? "var(--bordure-claire)" : "var(--vert)",
+                  color: enCours ? "var(--desactive-texte)" : "#fff",
+                  cursor: enCours ? "wait" : "pointer",
+                })}
+              >
+                {enCours ? "Envoi…" : "Me prévenir"}
+              </button>
+            </form>
+
+            {/* La hauteur est réservée même sans message : le retour d'envoi ne
+                doit pas faire sauter la page sous le curseur. */}
+            <p
+              id="retour-inscription"
+              role="status"
+              style={sx("margin:0; min-height:20px; font-size:13.5px; line-height:1.5; text-align:left;", {
+                color: ton ? ton.txt : "transparent",
               })}
             >
-              {enCours ? "Envoi…" : "Me prévenir"}
-            </button>
-          </form>
+              {etat.message}
+            </p>
+          </div>
 
-          {/* La hauteur est réservée même sans message : le retour d'envoi ne
-              doit pas faire sauter la page sous le curseur. */}
-          <p
-            id="retour-inscription"
-            role="status"
-            style={sx("margin:0; min-height:20px; font-size:13.5px; line-height:1.5; text-align:left;", {
-              color: ton ? ton.txt : "transparent",
-            })}
-          >
-            {etat.message}
+          <p style={s(monte("1.25s") + " margin:0; max-width:560px; font-size:13px; line-height:1.55; color:var(--tertiaire);")}>
+            La campagne ne cible qu&apos;un produit à la fois, sur des relevés
+            vérifiés, avec des alternatives publiées : l&apos;action ne repose pas
+            sur la privation.
           </p>
+        </main>
+
+        {/* Le programme passe avant la citation : c'est le seul contenu daté
+            de la page, il périme, l'appel non. Sur grand écran, cette colonne
+            défile pour elle-même — la timeline s'allongera jour après jour. */}
+        <div className="jp-agenda">
+          <Programme />
         </div>
-
-        <p style={s(monte("1.25s") + " margin:0; max-width:560px; font-size:13px; line-height:1.55; color:var(--tertiaire);")}>
-          La campagne ne cible qu&apos;un produit à la fois, sur des relevés
-          vérifiés, avec des alternatives publiées : l&apos;action ne repose pas
-          sur la privation.
-        </p>
-      </main>
-
-      {/* Le programme de la semaine passe avant la citation : c'est le seul
-          contenu daté de la page, il périme, l'appel non. */}
-      <Programme />
+      </div>
 
       {/* L'appel, cité tel qu'il a été publié. Il vit sous la hauteur d'écran :
           la maquette tient en un plein écran, le texte source ne doit pas le

@@ -8,10 +8,11 @@ import { s, sx } from "@/lib/poc/style";
  * donc juste après le formulaire : c'est la seule chose déjà datée sur cette
  * page, elle doit se lire avant la citation qui l'annonçait.
  *
- * La semaine se lit comme une grille de programmes, pas comme une pile de
- * cartes : un filet entre les jours, le jour à gauche, les rendez-vous à
- * droite. Chaque rendez-vous met la chaîne en avant — c'est ce qu'on retient
- * pour nous retrouver — puis le format, puis l'heure alignée à droite.
+ * La semaine se lit comme une timeline, pas comme une pile de cartes : un rail
+ * vertical, un point par jour, les rendez-vous en dessous. La campagne dure
+ * trente jours et cette liste va s'allonger — c'est la forme qui supporte le
+ * mieux l'ajout. Chaque rendez-vous met la chaîne en avant — c'est ce qu'on
+ * retient pour nous retrouver — puis le format, puis l'heure à droite.
  *
  * Les pastilles reprennent les trois couleurs du drapeau, comme la publication
  * d'origine. Elles ne portent aucune information à elles seules — le jour est
@@ -66,15 +67,23 @@ const CARTE =
   "background:var(--carte); border:var(--trait-fin) solid var(--bordure);" +
   " border-radius:var(--r-carte);";
 
-/* Le jour tient dans une colonne fixe ; les rendez-vous prennent le reste.
-   `flex-wrap` remplace la requête média que le style en ligne ne permet pas :
-   sous ~360 px, la colonne des rendez-vous passe simplement sous le jour. */
-const LIGNE = "display:flex; flex-wrap:wrap; gap:6px 18px; padding:15px 0;";
+/* Chaque jour est une étape : le point et le rail vivent dans la gouttière de
+   28 px ouverte à gauche du texte. */
+const ETAPE = "position:relative; padding:0 0 20px 28px;";
+
+const RAIL =
+  "position:absolute; left:5px; top:17px; bottom:0; width:1.5px;" +
+  " background:var(--gris-clair); border-radius:1px;";
+
+/* Le halo blanc autour du point détache celui-ci du rail qui passe dessous. */
+const POINT =
+  "position:absolute; left:0; top:5px; width:11px; height:11px;" +
+  " border-radius:999px; box-shadow:0 0 0 3px var(--carte);";
 
 const JOUR =
-  "flex:0 0 104px; display:flex; align-items:center; gap:9px;" +
-  " font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:12.5px;" +
-  " font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--noir);";
+  "font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:12.5px;" +
+  " font-weight:800; letter-spacing:.1em; text-transform:uppercase;" +
+  " color:var(--noir); line-height:1.35;";
 
 const CANAL =
   "font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:15px;" +
@@ -87,7 +96,9 @@ const HEURE =
 
 export function Programme() {
   return (
-    <section style={s("width:100%; max-width:680px; margin:0 auto; padding:0 28px 34px;")}>
+    // Aucune largeur ni marge ici : la colonne qui accueille le programme
+    // décide de sa place, en une ou deux colonnes selon l'écran.
+    <section style={s("width:100%;")}>
       <div style={s(CARTE + " padding:26px 28px; animation:jp-monte .8s cubic-bezier(.16,1,.3,1) 1.4s both;")}>
         <span style={s("display:inline-flex; align-items:center; gap:8px; border-radius:999px; padding:7px 14px; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:11.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; background:var(--vert-tres-clair); border:1px solid var(--vert-bordure); color:var(--vert-fonce);")}>
           Premier plan d&apos;action
@@ -107,27 +118,27 @@ export function Programme() {
           Au programme
         </h3>
 
-        <ul style={s("margin:0; padding:0; list-style:none;")}>
+        <ol style={s("margin:18px 0 0; padding:0; list-style:none;")}>
           {PROGRAMME.map(({ jour, ton, rendezVous }, i) => (
             <li
               key={jour}
-              style={sx(LIGNE, {
-                // Un seul filet entre deux jours : celui du titre tient le haut,
-                // et le dernier jour se termine sur le blanc de la carte.
-                borderTop: i === 0 ? undefined : "1px solid var(--bordure-claire)",
+              style={sx(ETAPE, {
+                // Le dernier jour n'a rien à annoncer en dessous : pas de
+                // retombée sous son point, la liste s'arrête net.
+                paddingBottom: i === PROGRAMME.length - 1 ? 0 : undefined,
               })}
             >
-              <div style={s(JOUR)}>
-                <span
-                  aria-hidden="true"
-                  style={sx("width:8px; height:8px; border-radius:999px; display:block; flex:none;", {
-                    background: COULEUR[ton],
-                  })}
-                />
-                {jour}
-              </div>
+              {i === PROGRAMME.length - 1 ? null : (
+                <span aria-hidden="true" style={s(RAIL)} />
+              )}
+              <span
+                aria-hidden="true"
+                style={sx(POINT, { background: COULEUR[ton] })}
+              />
 
-              <ul style={s("flex:1 1 240px; margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:7px;")}>
+              <div style={s(JOUR)}>{jour}</div>
+
+              <ul style={s("margin:9px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px;")}>
                 {rendezVous.map(({ canal, format, heure }) => (
                   <li
                     key={canal + format}
@@ -143,7 +154,7 @@ export function Programme() {
               </ul>
             </li>
           ))}
-        </ul>
+        </ol>
 
         <p style={s("margin:22px 0 0; font-size:15px; line-height:1.6; color:var(--texte-2); text-wrap:pretty;")}>
           Suivez les rendez-vous, participez aux échanges et partagez le
