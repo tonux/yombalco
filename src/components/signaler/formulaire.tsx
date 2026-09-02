@@ -487,6 +487,22 @@ export function Formulaire() {
           </span>
         </button>
 
+        {/* Les liens vivent hors du bouton et non dedans : un lien imbriqué
+            dans un bouton n'est pas du HTML valide, et le clic destiné à lire
+            les conditions cocherait la case au lieu de les ouvrir. Ils ouvrent
+            un onglet pour ne pas faire perdre la saisie en cours. */}
+        <p style={s("margin:10px 0 0; font-size:12.5px; line-height:1.55; color:var(--tertiaire);")}>
+          En envoyant, tu acceptes les{" "}
+          <a href="/cgu" target="_blank" rel="noopener noreferrer" style={s("color:var(--vert); font-weight:600;")}>
+            conditions d&apos;utilisation
+          </a>{" "}
+          et tu as pris connaissance de la{" "}
+          <a href="/confidentialite" target="_blank" rel="noopener noreferrer" style={s("color:var(--vert); font-weight:600;")}>
+            politique de confidentialité
+          </a>
+          .
+        </p>
+
         <button
           type="submit"
           disabled={enCours}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Formulaire } from "@/components/signaler/formulaire";
 import { Verrouillage } from "@/components/poc/logo";
 import { s } from "@/lib/poc/style";
+import { LiensLegaux } from "@/components/legal/liens";
 
 /* La page est ouverte même quand la racine affiche encore l'attente : le
    signalement est le premier service réellement en service, il ne dépend pas
@@ -93,6 +94,8 @@ export default function PageSignaler() {
         <span>Yombalco · 30JPLJP · une campagne citoyenne</span>
         <span style={s("color:var(--desactive-fond);")}>·</span>
         <span>Sénégal — plateforme citoyenne de suivi des prix</span>
+        <span style={s("color:var(--desactive-fond);")}>·</span>
+        <LiensLegaux />
       </footer>
     </div>
   );

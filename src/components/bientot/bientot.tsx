@@ -7,6 +7,7 @@ import { s, sx } from "@/lib/poc/style";
 import { Verrouillage } from "@/components/poc/logo";
 import { CompteARebours } from "@/components/bientot/compte-a-rebours";
 import { Programme } from "@/components/bientot/programme";
+import { LiensLegaux } from "@/components/legal/liens";
 
 /** Publication d'origine, citée telle quelle. */
 const SOURCE = {
@@ -277,6 +278,8 @@ Cette initiative est entièrement citoyenne.
         <span>Yombalco · 30JPLJP · une campagne citoyenne</span>
         <span style={s("color:var(--desactive-fond);")}>·</span>
         <span>Sénégal - plateforme citoyenne de suivi des prix</span>
+        <span style={s("color:var(--desactive-fond);")}>·</span>
+        <LiensLegaux />
       </footer>
     </div>
   );

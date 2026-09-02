@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Recherche } from "@/components/suivi/recherche";
 import { Verrouillage } from "@/components/poc/logo";
 import { s } from "@/lib/poc/style";
+import { LiensLegaux } from "@/components/legal/liens";
 
 export const metadata: Metadata = {
   title: "Suivre un signalement — #30JoursPourLeJustePrix",
@@ -69,6 +70,8 @@ export default function PageSuivi() {
         <span>Yombalco · 30JPLJP · une campagne citoyenne</span>
         <span style={s("color:var(--desactive-fond);")}>·</span>
         <span>Sénégal — plateforme citoyenne de suivi des prix</span>
+        <span style={s("color:var(--desactive-fond);")}>·</span>
+        <LiensLegaux />
       </footer>
     </div>
   );

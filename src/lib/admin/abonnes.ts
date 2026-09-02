@@ -5,8 +5,15 @@
  * formulaire public n'a le droit que d'écrire (il reçoit un 403 en lecture), et
  * c'est très bien ainsi — la clé qui traîne dans le chemin d'une page ouverte
  * ne doit pas pouvoir exfiltrer la liste.
+ *
+ * L'adresse du CMS vient de `lib/cms` comme partout ailleurs : elle était ici
+ * en dur, ce qui faisait de cette section la seule à survivre à un
+ * `DIRECTUS_URL` mal renseigné — et donnait en production le tableau le plus
+ * trompeur qui soit, une moitié de backoffice en panne et l'autre debout.
  */
-const CMS = "https://cms.communautesenegalaise.com/items/yombal_register";
+import { collection } from "@/lib/cms";
+
+const CMS = collection("yombal_register");
 
 const DELAI_MS = 15_000;
 
