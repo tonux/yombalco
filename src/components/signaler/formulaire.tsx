@@ -138,6 +138,31 @@ export function Formulaire() {
       return;
     }
 
+    /* Le poids est vérifié ici, avant la montée. Au-delà du budget, la requête
+       est coupée par l'hébergeur avant d'atteindre notre route : le signalant
+       verrait un échec sans cause après avoir attendu, et il échouerait de la
+       même façon à chaque nouvelle tentative. Autant le dire tout de suite, et
+       nommer ce qu'il y a à retirer. */
+    const pesant =
+      photos.reduce((somme, p) => somme + p.fichier.size, 0) +
+      (note?.fichier.size ?? 0);
+    if (pesant > LIMITES.ENVOI_OCTETS_MAX) {
+      const mo = (o: number) => `${(o / 1024 / 1024).toFixed(1)} Mo`;
+      setEtat({
+        statut: "invalide",
+        message:
+          `Les pièces jointes pèsent ${mo(pesant)}, au-delà des ${mo(LIMITES.ENVOI_OCTETS_MAX)} ` +
+          `que l'envoi accepte. ${
+            photos.length > 1
+              ? "Retire une photo"
+              : note
+                ? "Refais une note vocale plus courte"
+                : "Reprends la photo"
+          } et renvoie — rien n'est perdu.`,
+      });
+      return;
+    }
+
     setEtat({ statut: "envoi" });
 
     const corps = new FormData();

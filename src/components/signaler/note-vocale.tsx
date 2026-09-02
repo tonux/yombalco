@@ -99,14 +99,31 @@ export function NoteVocaleChamp({
   async function demarrer() {
     setSouci(null);
     try {
-      const capture = await navigator.mediaDevices.getUserMedia({ audio: true });
+      /* Le micro est demandé avec les traitements du navigateur : sur un
+         marché, l'annulation d'écho et la réduction de bruit font la
+         différence entre une voix qu'on transcrit et une voix qu'on devine.
+         Une seule voie suffit — la parole n'a pas de stéréo, et deux voies
+         doubleraient le fichier. */
+      const capture = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
       flux.current = capture;
 
       const format = formatRetenu();
-      const enregistreur = new MediaRecorder(
-        capture,
-        format ? { mimeType: format } : undefined,
-      );
+      /* Le débit est imposé. Sans consigne, le navigateur enregistre la voix
+         comme il enregistrerait de la musique : les notes déjà reçues montent
+         à 215 kbit/s, soit 3,6 Mo pour deux minutes — au bord du plafond
+         d'envoi à elles seules, sur une connexion mobile qui les fait déjà
+         attendre. */
+      const enregistreur = new MediaRecorder(capture, {
+        audioBitsPerSecond: LIMITES.AUDIO_BITS_PAR_SECONDE,
+        ...(format ? { mimeType: format } : {}),
+      });
       morceaux.current = [];
 
       enregistreur.ondataavailable = (evenement) => {

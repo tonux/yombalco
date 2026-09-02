@@ -25,11 +25,12 @@ export const dynamic = "force-dynamic";
 const QUOTA = 5;
 const FENETRE_MS = 15 * 60 * 1000;
 
-/* Plafond de sécurité sur le corps entier, avant même de le lire champ par
-   champ : deux photos et une note vocale tiennent largement dessous, et les
-   fonctions serverless refusent de toute façon au-delà de ~6 Mo. */
-const CORPS_OCTETS_MAX =
-  LIMITES.PHOTOS_MAX * LIMITES.PHOTO_OCTETS_MAX + LIMITES.AUDIO_OCTETS_MAX;
+/* Le budget de l'envoi entier, tenu dans `LIMITES` et partagé avec le
+   formulaire — qui le vérifie avant de partir, pour que le refus arrive avec
+   les saisies encore à l'écran plutôt qu'après une longue montée. */
+const CORPS_OCTETS_MAX = LIMITES.ENVOI_OCTETS_MAX;
+
+const trop = (octets: number) => `${(octets / 1024 / 1024).toFixed(1)} Mo`;
 
 const invalide = (message: string) =>
   NextResponse.json({ statut: "invalide", message }, { status: 400 });
@@ -71,7 +72,10 @@ export async function POST(requete: Request) {
 
   const annonce = Number(requete.headers.get("content-length") ?? 0);
   if (annonce > CORPS_OCTETS_MAX) {
-    return invalide("L'envoi est trop lourd. Retire une photo et réessaie.");
+    return invalide(
+      `L'envoi pèse ${trop(annonce)}, au-delà des ${trop(CORPS_OCTETS_MAX)} acceptés. ` +
+        "Retire une photo, ou renvoie une note vocale plus courte.",
+    );
   }
 
   let corps: FormData;
@@ -112,7 +116,10 @@ export async function POST(requete: Request) {
       return invalide("Une des pièces n'est pas une image reconnue.");
     }
     if (brut.size > LIMITES.PHOTO_OCTETS_MAX) {
-      return invalide("Une photo dépasse la taille acceptée.");
+      return invalide(
+        `Une photo pèse ${trop(brut.size)}, au-delà des ${trop(LIMITES.PHOTO_OCTETS_MAX)} ` +
+          "acceptés par pièce. Reprends-la depuis le formulaire, qui la réduira.",
+      );
     }
     photos.push({
       fichier: brut,
@@ -130,6 +137,20 @@ export async function POST(requete: Request) {
       return invalide("La note vocale est trop longue.");
     }
     audio = { fichier: brutAudio, titre: `Signalement — ${produit} — note vocale` };
+  }
+
+  /* Le budget, repesé sur ce qui est réellement arrivé. `content-length` est
+     déclaré par le client : il peut manquer, et il peut mentir. Ce contrôle-ci
+     porte sur les octets en main, et c'est lui qui fait foi. */
+  const porte =
+    photos.reduce((somme, p) => somme + p.fichier.size, 0) +
+    (audio?.fichier.size ?? 0);
+  if (porte > LIMITES.ENVOI_OCTETS_MAX) {
+    return invalide(
+      `Les pièces jointes pèsent ${trop(porte)}, au-delà des ` +
+        `${trop(LIMITES.ENVOI_OCTETS_MAX)} acceptés. Retire une photo, ou renvoie ` +
+        "une note vocale plus courte.",
+    );
   }
 
   /* Le nom du produit seul ne documente rien : il faut au moins un récit, une

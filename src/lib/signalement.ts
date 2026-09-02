@@ -61,14 +61,40 @@ export const LIMITES = {
   CONTACT_MAX: 160,
   DESCRIPTION_MAX: 4000,
 
+  /**
+   * Le seul plafond qui compte : celui de l'envoi entier.
+   *
+   * Une fonction serverless refuse un corps au-delà de 4,5 à 6 Mo selon
+   * l'hébergeur, et elle le refuse **avant** notre code — la requête est coupée
+   * à la bordure, sans message que le formulaire puisse afficher. Un envoi qui
+   * dépasse ici échouerait donc identiquement à chaque tentative, sans que le
+   * signalant sache quoi retirer.
+   *
+   * D'où 4 Mio, sous la plus basse des bordures, et vérifié des deux côtés : le
+   * navigateur pour le dire à temps, la route parce qu'un contrôle de
+   * navigateur n'engage personne.
+   */
+  ENVOI_OCTETS_MAX: 4 * 1024 * 1024,
+
   PHOTOS_MAX: 2,
-  /* Après compression côté navigateur une photo pèse 200 à 400 Ko. La marge
-     tient compte des envois qui échappent à la compression (format exotique,
-     canvas indisponible) sans laisser passer une rafale de 12 Mpx. */
-  PHOTO_OCTETS_MAX: 6 * 1024 * 1024,
+  /* Après compression côté navigateur une photo pèse 100 à 300 Ko (mesuré sur
+     les envois reçus : 119 Ko de médiane). Ce plafond-ci ne vise donc pas
+     l'usage ordinaire : il arrête la pièce absurde, celle dont la compression
+     n'a rien pu faire — format exotique, canvas indisponible. Le budget total
+     ci-dessus reste ce qui tranche. */
+  PHOTO_OCTETS_MAX: 2 * 1024 * 1024,
 
   AUDIO_SECONDES_MAX: 180,
-  AUDIO_OCTETS_MAX: 6 * 1024 * 1024,
+  AUDIO_OCTETS_MAX: 3 * 1024 * 1024,
+  /**
+   * Le débit de la note vocale.
+   *
+   * Sans consigne, le navigateur enregistre la voix au débit d'une musique :
+   * les notes reçues montent à 215 kbit/s, soit 3,6 Mo pour deux minutes — à
+   * elles seules au bord du plafond d'envoi. Opus à 32 kbit/s en mono rend une
+   * parole parfaitement intelligible et ramène trois minutes à ~720 Ko.
+   */
+  AUDIO_BITS_PAR_SECONDE: 32_000,
 } as const;
 
 /** Ce que la route accepte de recevoir, quel que soit ce que dit le client. */

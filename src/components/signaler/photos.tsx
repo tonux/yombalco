@@ -26,6 +26,10 @@ export function Photos({
 }) {
   const champ = useRef<HTMLInputElement>(null);
   const [travail, setTravail] = useState(false);
+  /* Une photo écartée est dite ici, au moment du choix. La refuser plus tard,
+     à l'envoi, obligerait à deviner laquelle des deux est en cause après une
+     montée qui a pris une minute. */
+  const [refus, setRefus] = useState<string | null>(null);
 
   /* Les URL d'aperçu tiennent en mémoire tant qu'on ne les libère pas. Le
      nettoyage se fait au démontage sur la liste vue en dernier — d'où la
@@ -45,19 +49,42 @@ export function Photos({
   async function ajouter(fichiers: FileList | null) {
     if (!fichiers?.length) return;
     setTravail(true);
+    setRefus(null);
     try {
       const retenus = Array.from(fichiers).slice(0, reste);
-      const prets = await Promise.all(
-        retenus.map(async (brut) => {
-          const fichier = await compresser(brut);
-          return {
-            cle: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-            fichier,
-            apercu: URL.createObjectURL(fichier),
-          };
-        }),
+      const candidats = await Promise.all(
+        retenus.map(async (brut) => ({
+          cle: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          fichier: await compresser(brut),
+        })),
       );
-      onChange([...photos, ...prets]);
+
+      /* Le poids est pesé après réduction, pas avant : une photo de 8 Mo prise
+         au téléphone en fait 120 Ko une fois passée par le canevas, et la
+         refuser sur sa taille d'origine écarterait des envois parfaitement
+         valables. Ce qui reste trop lourd ici, c'est ce que la réduction n'a
+         pas pu traiter. */
+      const trop = candidats.filter(
+        (c) => c.fichier.size > LIMITES.PHOTO_OCTETS_MAX,
+      );
+      const gardes = candidats.filter(
+        (c) => c.fichier.size <= LIMITES.PHOTO_OCTETS_MAX,
+      );
+
+      if (trop.length) {
+        setRefus(
+          trop.length > 1
+            ? `${trop.length} photos sont trop lourdes (plus de ${poids(LIMITES.PHOTO_OCTETS_MAX)} chacune) et n'ont pas été retenues. Reprends-les avec l'appareil du téléphone.`
+            : `Cette photo est trop lourde (${poids(trop[0]!.fichier.size)}, maximum ${poids(LIMITES.PHOTO_OCTETS_MAX)}). Reprends-la avec l'appareil du téléphone, ou choisis-en une autre.`,
+        );
+      }
+
+      if (gardes.length) {
+        onChange([
+          ...photos,
+          ...gardes.map((c) => ({ ...c, apercu: URL.createObjectURL(c.fichier) })),
+        ]);
+      }
     } finally {
       setTravail(false);
       // Sans cette remise à zéro, choisir deux fois le même fichier après
@@ -79,10 +106,12 @@ export function Photos({
         type="file"
         accept="image/*"
         multiple
-        // `environment` ouvre la caméra arrière sur téléphone, sans empêcher de
-        // choisir une image déjà prise : le signalement se fait souvent sur
-        // place, mais pas toujours.
-        capture="environment"
+        /* Pas d'attribut `capture` ici, et c'est délibéré : il ouvre l'appareil
+           photo directement et **retire** l'accès à la galerie sur Android
+           comme sur iOS. Beaucoup de signalements se font le soir, à partir
+           d'une photo prise dans la journée ou reçue par messagerie. Sans lui,
+           le téléphone propose les deux — appareil ou pellicule — et le choix
+           revient à qui signale. */
         onChange={(e) => ajouter(e.target.files)}
         style={s("position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0;")}
         id="photos"
@@ -136,10 +165,20 @@ export function Photos({
             </span>
             <span style={s("font-size:12.5px; color:var(--tertiaire); line-height:1.5; max-width:330px;")}>
               Étiquette, rayon, facture, affichage, ticket : ce qui rend le fait
-              vérifiable. Deux photos au maximum.
+              vérifiable. Prends-la maintenant ou choisis-la dans ta galerie.
+              Deux photos au maximum.
             </span>
           </div>
         </label>
+      )}
+
+      {refus && (
+        <p
+          role="status"
+          style={s("margin:10px 0 0; padding:11px 13px; border-radius:var(--r-bloc); background:var(--jaune-clair); border:var(--trait-fin) solid var(--jaune-bordure); color:var(--jaune-texte); font-size:13px; line-height:1.5;")}
+        >
+          {refus}
+        </p>
       )}
 
       <p style={s("margin:10px 0 0; font-size:12.5px; line-height:1.55; color:var(--tertiaire);")}>
