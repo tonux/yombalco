@@ -134,27 +134,41 @@ export function Bientot({
           <Marque src={logo} />
 
           <div style={s(monte(".75s") + " display:flex; flex-direction:column; align-items:center; gap:16px; max-width:640px;")}>
-            <span style={s("display:inline-flex; align-items:center; gap:9px; border:var(--trait) solid var(--noir); border-radius:999px; padding:9px 17px; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:12.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; background:var(--jaune); color:var(--noir);")}>
+            
+              {/* Le signalement n'attend pas l'ouverture : c'est le seul service
+              déjà en fonction, et la page d'attente serait un mur sans lui. */}
+          <div style={s(monte("1.2s") + " display:flex; flex-direction:column; align-items:center; gap:8px;")}>
+            <a
+              href="/signaler"
+              style={s("display:inline-flex; align-items:center; gap:10px; min-height:54px; padding:0 22px; border:var(--trait) solid var(--noir); border-radius:var(--r-bouton); background:var(--jaune); color:var(--noir); font-size:15.5px; font-weight:700; text-decoration:none;")}
+            >
               <span
                 aria-hidden="true"
-                style={s("width:8px; height:8px; border-radius:999px; background:var(--rouge); display:block; animation:jp-battement 2.4s ease-in-out 1.6s infinite;")}
+                style={s("width:9px; height:9px; border-radius:999px; background:var(--rouge); display:block;")}
               />
-              Plateforme en construction
+              Signaler un abus maintenant
+            </a>
+            <span style={s("font-size:12.5px; color:var(--tertiaire);")}>
+              Ouvert dès aujourd&apos;hui, anonyme si tu le souhaites.
             </span>
+          </div>
+
+          <p style={s(monte("1.25s") + " margin:0; max-width:560px; font-size:13px; line-height:1.55; color:var(--tertiaire);")}>
+            Les signalements seront collectés, documentés et transmis aux autorités compétentes, sans distinction de secteur, de marque, d'entreprise ou de service, public comme privé.
+Cette initiative est entièrement citoyenne.
+          </p>
 
             <h1 className="jp-titre" style={s("margin:0; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:clamp(30px,5.2vw,50px); font-weight:800; letter-spacing:-.035em; line-height:1.05; color:var(--noir); text-wrap:pretty;")}>
               Trente jours pour ne plus subir la vie chère en silence
             </h1>
             <p style={s("margin:0; font-size:clamp(15px,2vw,18px); line-height:1.6; color:var(--texte-3); text-wrap:pretty;")}>
-              La plateforme citoyenne — observatoire des prix, vote, campagne
-              ciblée et bilan public — ouvre bientôt. Laisse ton adresse pour
+              La plateforme citoyenne: observatoire des prix, vote, campagne
+              ciblée et bilan public. Laisse ton adresse pour
               recevoir le plan d&apos;action et l&apos;ouverture.
             </p>
           </div>
 
-          <div style={s(monte(".95s"))}>
-            <CompteARebours date={dateLancement} />
-          </div>
+         
 
           <div style={s(monte("1.1s") + " width:100%; max-width:520px; display:flex; flex-direction:column; gap:10px;")}>
             <form
@@ -212,29 +226,9 @@ export function Bientot({
             </p>
           </div>
 
-          {/* Le signalement n'attend pas l'ouverture : c'est le seul service
-              déjà en fonction, et la page d'attente serait un mur sans lui. */}
-          <div style={s(monte("1.2s") + " display:flex; flex-direction:column; align-items:center; gap:8px;")}>
-            <a
-              href="/signaler"
-              style={s("display:inline-flex; align-items:center; gap:10px; min-height:54px; padding:0 22px; border:var(--trait) solid var(--noir); border-radius:var(--r-bouton); background:var(--jaune); color:var(--noir); font-size:15.5px; font-weight:700; text-decoration:none;")}
-            >
-              <span
-                aria-hidden="true"
-                style={s("width:9px; height:9px; border-radius:999px; background:var(--rouge); display:block;")}
-              />
-              Signaler un abus maintenant
-            </a>
-            <span style={s("font-size:12.5px; color:var(--tertiaire);")}>
-              Ouvert dès aujourd&apos;hui — anonyme si tu le souhaites.
-            </span>
-          </div>
+        
 
-          <p style={s(monte("1.25s") + " margin:0; max-width:560px; font-size:13px; line-height:1.55; color:var(--tertiaire);")}>
-            La campagne ne cible qu&apos;un produit à la fois, sur des relevés
-            vérifiés, avec des alternatives publiées : l&apos;action ne repose pas
-            sur la privation.
-          </p>
+          
         </main>
 
         {/* Le programme passe avant la citation : c'est le seul contenu daté
