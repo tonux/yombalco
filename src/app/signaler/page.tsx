@@ -37,12 +37,22 @@ export default function PageSignaler() {
           <a href="/" style={s("display:block; text-decoration:none;")}>
             <Verrouillage taille="clamp(19px,4.4vw,24px)" trait="1.8px" />
           </a>
-          <a
-            href="/"
-            style={s("font-size:13.5px; font-weight:600; color:var(--tertiaire); text-decoration:none;")}
-          >
-            ← Accueil
-          </a>
+          <div style={s("display:flex; align-items:center; gap:16px;")}>
+            {/* Quelqu'un qui a déjà signalé arrive ici par réflexe : le suivi
+                doit être atteignable sans repasser par l'accueil. */}
+            <a
+              href="/suivi"
+              style={s("font-size:13.5px; font-weight:600; color:var(--vert); text-decoration:none;")}
+            >
+              Suivre un signalement
+            </a>
+            <a
+              href="/"
+              style={s("font-size:13.5px; font-weight:600; color:var(--tertiaire); text-decoration:none;")}
+            >
+              ← Accueil
+            </a>
+          </div>
         </div>
       </header>
 

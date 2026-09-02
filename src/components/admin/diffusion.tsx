@@ -4,27 +4,24 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { useRouter } from "next/navigation";
 import {
   apercu,
-  deconnecter,
   envoyer,
   essai,
   importer,
   reouvrirFile,
 } from "@/app/admin/actions";
-import { IMPORT_INITIAL, type PageSignalements } from "@/lib/admin/etats";
+import { IMPORT_INITIAL } from "@/lib/admin/etats";
 import type { Tableau } from "@/lib/admin/abonnes";
 import { s, sx } from "@/lib/poc/style";
-import { Ruban } from "@/components/poc/logo";
-import { Signalements } from "@/components/admin/signalements";
+import { AIDE, CARTE, TITRE_SECTION } from "@/components/admin/style";
 
-const CARTE =
-  "background:var(--carte); border:var(--trait-fin) solid var(--bordure);" +
-  " border-radius:var(--r-carte); padding:24px;";
-
-const TITRE_SECTION =
-  "margin:0 0 4px; font-family:var(--font-titre),var(--font-corps),sans-serif;" +
-  " font-size:17px; font-weight:800; letter-spacing:-.01em; color:var(--noir);";
-
-const AIDE = "margin:0 0 20px; font-size:13.5px; line-height:1.55; color:var(--tertiaire);";
+/**
+ * La page des abonnés : envoyer une campagne, importer des adresses, et voir
+ * les dernières inscriptions.
+ *
+ * Les trois vont ensemble parce qu'elles agissent sur la même liste, et que
+ * l'ordre de lecture est celui de l'usage — on écrit un message, on complète la
+ * liste, on regarde qui vient d'arriver.
+ */
 
 const CHAMP =
   "width:100%; padding:12px 14px; font-size:15px; font-family:inherit;" +
@@ -45,110 +42,15 @@ const boutonPale = (actif: boolean) =>
     cursor: actif ? "pointer" : "not-allowed",
   });
 
-export function Console({
-  debut,
-  signalements,
-}: {
-  debut: Tableau;
-  signalements: PageSignalements;
-}) {
+export function Diffusion({ t }: { t: Tableau }) {
   const router = useRouter();
+  const rafraichir = () => router.refresh();
 
   return (
-    <div
-      className="charte"
-      style={s("min-height:100vh; background:var(--fond); font-family:var(--font-corps),Helvetica,Arial,sans-serif; color:var(--texte);")}
-    >
-      <Ruban hauteur="10px" />
-
-      <header style={s("max-width:940px; margin:0 auto; padding:28px 24px 8px; display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap;")}>
-        <div>
-          <p style={s("margin:0 0 2px; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:12.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--vert);")}>
-            #30JoursPourLeJustePrix
-          </p>
-          <h1 style={s("margin:0; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:27px; font-weight:800; letter-spacing:-.03em; color:var(--noir);")}>
-            Backoffice
-          </h1>
-        </div>
-        <form action={deconnecter}>
-          <button type="submit" style={s("min-height:38px; padding:0 16px; border-radius:var(--r-bouton); font-size:13.5px; font-weight:700; background:var(--carte); color:var(--texte-3); cursor:pointer;")}>
-            Se déconnecter
-          </button>
-        </form>
-      </header>
-
-      <main style={s("max-width:940px; margin:0 auto; padding:16px 24px 64px; display:flex; flex-direction:column; gap:20px;")}>
-        <Chiffres t={debut} />
-        {/* La file de traitement passe avant la campagne : c'est le travail
-            quotidien du backoffice, l'envoi est ponctuel. */}
-        <Signalements debut={signalements} />
-        <Envoi t={debut} rafraichir={() => router.refresh()} />
-        <Import rafraichir={() => router.refresh()} />
-        <Derniers t={debut} />
-      </main>
-    </div>
-  );
-}
-
-/* --------------------------------------------------------------------------
-   Tableau de bord
-   -------------------------------------------------------------------------- */
-
-function Chiffres({ t }: { t: Tableau }) {
-  /* La plus haute barre donne l'échelle. Un plancher à 1 évite la division par
-     zéro d'une semaine sans aucune inscription. */
-  const sommet = Math.max(1, ...t.parJour.map((j) => j.nombre));
-
-  return (
-    <section style={s("display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(190px,1fr));")}>
-      <Nombre valeur={t.total} libelle="abonnés" ton="var(--noir)" />
-      <Nombre valeur={t.enAttente} libelle="en attente d'envoi" ton="var(--vert)" />
-      <Nombre valeur={t.servis} libelle="déjà servis" ton="var(--tertiaire)" />
-
-      <div style={s(CARTE + " grid-column:1/-1;")}>
-        <p style={s("margin:0 0 14px; font-size:13px; font-weight:600; color:var(--texte-3);")}>
-          Inscriptions des sept derniers jours
-        </p>
-        <div style={s("display:flex; align-items:flex-end; gap:10px; height:88px;")}>
-          {t.parJour.map((j) => (
-            <div key={j.jour} style={s("flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;")}>
-              <span style={s("font-size:12px; font-weight:700; color:var(--texte-2);")}>
-                {j.nombre}
-              </span>
-              <div
-                title={`${j.jour} — ${j.nombre}`}
-                style={sx("width:100%; border-radius:4px 4px 0 0; background:var(--vert); min-height:3px;", {
-                  height: `${Math.round((j.nombre / sommet) * 52)}px`,
-                })}
-              />
-              <span style={s("font-size:11px; color:var(--tertiaire);")}>
-                {j.jour.slice(8)}/{j.jour.slice(5, 7)}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Nombre({
-  valeur,
-  libelle,
-  ton,
-}: {
-  valeur: number;
-  libelle: string;
-  ton: string;
-}) {
-  return (
-    <div style={s(CARTE)}>
-      <p style={sx("margin:0; font-family:var(--font-titre),var(--font-corps),sans-serif; font-size:34px; font-weight:800; letter-spacing:-.03em; line-height:1;", { color: ton })}>
-        {valeur.toLocaleString("fr-FR")}
-      </p>
-      <p style={s("margin:6px 0 0; font-size:13px; color:var(--tertiaire);")}>
-        {libelle}
-      </p>
+    <div style={s("display:flex; flex-direction:column; gap:20px;")}>
+      <Envoi t={t} rafraichir={rafraichir} />
+      <Import rafraichir={rafraichir} />
+      <Derniers t={t} />
     </div>
   );
 }

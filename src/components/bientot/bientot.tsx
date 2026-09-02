@@ -151,6 +151,15 @@ export function Bientot({
             <span style={s("font-size:12.5px; color:var(--tertiaire);")}>
               Ouvert dès aujourd&apos;hui, anonyme si tu le souhaites.
             </span>
+            {/* Le suivi vient après le dépôt dans l'ordre de la page comme dans
+                celui de la vie : discret, mais présent — celui qui a déjà
+                signalé revient d'abord ici. */}
+            <a
+              href="/suivi"
+              style={s("font-size:12.5px; font-weight:600; color:var(--vert); text-decoration:underline;")}
+            >
+              Suivre un signalement déjà déposé
+            </a>
           </div>
 
           <p style={s(monte("1.25s") + " margin:0; max-width:560px; font-size:13px; line-height:1.55; color:var(--tertiaire);")}>

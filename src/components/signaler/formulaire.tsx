@@ -213,12 +213,20 @@ export function Formulaire() {
             {etat.reference}
           </div>
           <p style={s("margin:10px 0 0; font-size:13px; line-height:1.55; color:var(--texte-2);")}>
-            Note-la : c&apos;est le seul moyen de retrouver ce dossier, y compris
-            si tu as signalé anonymement.
+            Note-la : c&apos;est le seul moyen de suivre ce dossier, y compris
+            si tu as signalé anonymement. Elle n&apos;est donnée qu&apos;une
+            fois et ne peut pas être retrouvée.
           </p>
         </div>
 
-        <div style={s("display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;")}>
+        <a
+          href="/suivi"
+          style={s("display:flex; align-items:center; justify-content:center; min-height:54px; margin-top:14px; border:var(--trait) solid var(--noir); border-radius:var(--r-bouton); background:var(--carte); color:var(--noir); font-size:15px; font-weight:700; text-decoration:none;")}
+        >
+          Suivre l&apos;avancement avec cette référence
+        </a>
+
+        <div style={s("display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;")}>
           <button
             type="button"
             onClick={recommencer}

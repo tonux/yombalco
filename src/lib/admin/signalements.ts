@@ -121,42 +121,47 @@ const lignesDe = (brut: unknown): Signalement[] =>
   ((brut as { data?: Signalement[] } | null)?.data ?? []) as Signalement[];
 
 /**
- * Le nombre de dossiers par statut, sans le filtre courant : les onglets
- * doivent annoncer ce qu'ils contiennent, y compris celui sur lequel on n'est
- * pas. Un agrégat refusé (droit manquant) ne fait pas tomber la page — les
- * onglets s'affichent alors sans compteur.
+ * Le nombre de dossiers par statut, sans le filtre courant.
+ *
+ * Les onglets de la file doivent annoncer ce qu'ils contiennent, y compris
+ * celui sur lequel on n'est pas ; le tableau de bord et la pastille du menu
+ * lisent le même agrégat. L'échec remonte ici — c'est à l'appelant de décider
+ * s'il vaut un message ou un simple silence.
  */
-async function compteurs(): Promise<Record<string, number>> {
-  try {
-    const brut = await appeler(
-      `/items/${COLLECTION}?aggregate[count]=id&groupBy=statut`,
-    );
-    const groupes =
-      ((brut as { data?: unknown[] } | null)?.data ?? []) as {
-        statut?: string | null;
-        count?: number | string | { id?: number | string };
-      }[];
+export async function compteursParStatut(): Promise<Record<string, number>> {
+  const brut = await appeler(
+    `/items/${COLLECTION}?aggregate[count]=id&groupBy=statut`,
+  );
+  const groupes =
+    ((brut as { data?: unknown[] } | null)?.data ?? []) as {
+      statut?: string | null;
+      count?: number | string | { id?: number | string };
+    }[];
 
-    const total: Record<string, number> = {};
-    for (const groupe of groupes) {
-      /* Directus renvoie `count` tantôt en nombre, tantôt en objet
-         (`{ id: "4" }`), et toujours en chaîne sur les bases qui comptent en
-         64 bits. */
-      const brutCompte =
-        typeof groupe.count === "object" && groupe.count !== null
-          ? groupe.count.id
-          : groupe.count;
-      const nombre = Number(brutCompte ?? 0);
-      if (!Number.isFinite(nombre)) continue;
-      const cle = statutDe(groupe.statut ?? null);
-      total[cle] = (total[cle] ?? 0) + nombre;
-    }
-    return total;
-  } catch (cause) {
+  const total: Record<string, number> = {};
+  for (const groupe of groupes) {
+    /* Directus renvoie `count` tantôt en nombre, tantôt en objet
+       (`{ id: "4" }`), et toujours en chaîne sur les bases qui comptent en
+       64 bits. */
+    const brutCompte =
+      typeof groupe.count === "object" && groupe.count !== null
+        ? groupe.count.id
+        : groupe.count;
+    const nombre = Number(brutCompte ?? 0);
+    if (!Number.isFinite(nombre)) continue;
+    const cle = statutDe(groupe.statut ?? null);
+    total[cle] = (total[cle] ?? 0) + nombre;
+  }
+  return total;
+}
+
+/* Dans la file, un agrégat refusé ne doit pas emporter la page : les onglets
+   s'affichent alors sans compteur, et la liste, elle, arrive. */
+const compteursTolerants = (): Promise<Record<string, number>> =>
+  compteursParStatut().catch((cause) => {
     console.error("[admin] compteurs de signalements indisponibles :", cause);
     return {};
-  }
-}
+  });
 
 /** Une page de la file de traitement, filtrée et comptée. */
 export async function lister(
@@ -189,7 +194,7 @@ export async function lister(
 
   const [brut, parStatut] = await Promise.all([
     appeler(`/items/${COLLECTION}?${params}`),
-    compteurs(),
+    compteursTolerants(),
   ]);
 
   const total =

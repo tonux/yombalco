@@ -422,10 +422,37 @@ async function assurerDossier() {
 }
 
 /**
+ * Ce que le jeton public a le droit de relire sur un signalement.
+ *
+ * Deux besoins s'y rejoignent. Directus renvoie la ligne qu'il vient de créer
+ * et refuserait la réponse d'un jeton en écriture seule : `id` et `reference`
+ * sont là pour ça. Le reste sert le suivi public (`/suivi`), qui cherche un
+ * dossier par sa référence et n'affiche que son avancement.
+ *
+ * Cette liste est le plafond de ce qu'une référence peut ouvrir : ni le récit,
+ * ni les pièces, ni la localité, ni le contact. Elle doit rester alignée sur
+ * `CHAMPS_SUIVI` dans `src/lib/signalements.ts` — demander là-bas un champ
+ * absent d'ici vaut un 403.
+ */
+const LISIBLES = [
+  "id",
+  "reference",
+  "statut",
+  "produit",
+  "date_created",
+  "date_updated",
+  "transmis_a",
+  "date_transmission",
+];
+
+const memesChamps = (a, b) =>
+  Array.isArray(a) &&
+  a.length === b.length &&
+  [...a].sort().join() === [...b].sort().join();
+
+/**
  * Accorde au formulaire public le strict nécessaire : créer une ligne, créer
- * un fichier, et relire l'identifiant de ce qu'il vient d'écrire — Directus
- * renvoie la ligne créée, et refuserait la réponse d'un jeton en écriture
- * seule.
+ * un fichier, et relire les seuls champs de `LISIBLES`.
  *
  * Directus 11 attache les permissions à une **police**, Directus 10 à un
  * **rôle** : le script lit la version et remplit le bon champ.
@@ -440,14 +467,14 @@ async function assurerPermissions(cible) {
 
   const voulues = [
     { collection: COLLECTION, action: "create", fields: publics },
-    { collection: COLLECTION, action: "read", fields: ["id", "reference"] },
+    { collection: COLLECTION, action: "read", fields: LISIBLES },
     { collection: "directus_files", action: "create", fields: ["*"] },
     { collection: "directus_files", action: "read", fields: ["id"] },
   ];
 
   const existantes =
     (await lire(
-      `/permissions?filter[${cle}][_eq]=${cible}&limit=200&fields=id,collection,action`,
+      `/permissions?filter[${cle}][_eq]=${cible}&limit=200&fields=id,collection,action,fields`,
     )) ?? [];
 
   for (const permission of voulues) {
@@ -455,10 +482,28 @@ async function assurerPermissions(cible) {
       (p) =>
         p.collection === permission.collection && p.action === permission.action,
     );
+
     if (deja_la) {
-      deja(`droit ${permission.action} sur ${permission.collection}`);
+      /* Une permission posée par une version antérieure du script porte une
+         liste de champs plus courte — la lecture s'y limitait à `id` et
+         `reference`, avant que le suivi public n'existe. La reconnaître comme
+         « déjà là » laisserait le suivi en 403 sur une installation qui a
+         pourtant rejoué le script : les champs sont donc comparés, et
+         rectifiés au besoin. */
+      if (memesChamps(deja_la.fields, permission.fields)) {
+        deja(`droit ${permission.action} sur ${permission.collection}`);
+        continue;
+      }
+      await api(`/permissions/${deja_la.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ fields: permission.fields }),
+      });
+      fait(
+        `droit ${permission.action} sur ${permission.collection} (champs mis à jour)`,
+      );
       continue;
     }
+
     await api("/permissions", {
       method: "POST",
       body: JSON.stringify({
@@ -513,7 +558,12 @@ async function main() {
       console.log(
         `      ${CHAMPS.filter((c) => c.public).map((c) => c.field).join(", ")}`,
       );
-      console.log(`  • ${COLLECTION} : lecture de id et reference`);
+      console.log(`  • ${COLLECTION} : lecture, limitée aux champs`);
+      console.log(`      ${LISIBLES.join(", ")}`);
+      console.log(
+        "      (ces champs-là et pas un de plus : ce sont ceux qu'une\n" +
+          "       référence ouvre sur /suivi. Ni récit, ni pièces, ni contact.)",
+      );
       console.log("  • directus_files : création, ET LECTURE de id");
       console.log(
         "      (la lecture des fichiers n'est pas un confort : sans elle,\n" +

@@ -12,21 +12,13 @@ import {
 } from "@/lib/admin/etats";
 import { duree } from "@/lib/signalement";
 import { s, sx } from "@/lib/poc/style";
+import { CARTE } from "@/components/admin/style";
+import { Lecteur } from "@/components/admin/lecteur";
 
 /* Les pièces ne sortent jamais du CMS en direct : elles passent par la route
    de relais, qui vérifie la session avant d'aller les chercher. */
 const piece = (id: string, telecharger = false) =>
   `/admin/fichier/${id}${telecharger ? "?telecharger=1" : ""}`;
-
-const CARTE =
-  "background:var(--carte); border:var(--trait-fin) solid var(--bordure);" +
-  " border-radius:var(--r-carte); padding:24px;";
-
-const TITRE_SECTION =
-  "margin:0 0 4px; font-family:var(--font-titre),var(--font-corps),sans-serif;" +
-  " font-size:17px; font-weight:800; letter-spacing:-.01em; color:var(--noir);";
-
-const AIDE = "margin:0 0 20px; font-size:13.5px; line-height:1.55; color:var(--tertiaire);";
 
 const CHAMP =
   "width:100%; padding:11px 13px; font-size:14.5px; font-family:inherit;" +
@@ -179,16 +171,10 @@ export function Signalements({ debut }: { debut: PageSignalements }) {
 
   const total = Object.values(etat.compteurs).reduce((a, b) => a + b, 0);
 
+  /* Le titre et l'explication de la file sont portés par la page, pas par ce
+     composant : les répéter ici ferait deux en-têtes l'un sur l'autre. */
   return (
     <section style={s(CARTE)}>
-      <h2 style={s(TITRE_SECTION)}>Signalements citoyens</h2>
-      <p style={s(AIDE)}>
-        La file arrive du formulaire public, la plus récente en tête. Ouvre un
-        dossier pour lire le récit, écouter la note vocale et voir les photos,
-        puis pose son statut. Ce que le signalant a déposé n&apos;est pas
-        modifiable ici : seuls le suivi et la note interne s&apos;écrivent.
-      </p>
-
       {/* Onglets de statut. Le compteur est celui de toute la base, pas celui
           de la page affichée : c'est la charge de travail qu'on vient voir. */}
       <div style={s("display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;")}>
@@ -504,27 +490,15 @@ function Dossier({
               que là-dedans. */}
           <Bloc titre="La note vocale">
             {ligne.note_vocale ? (
-              <div style={s("display:flex; flex-direction:column; gap:9px;")}>
-                <audio
-                  controls
-                  preload="metadata"
-                  src={piece(ligne.note_vocale)}
-                  style={s("width:100%; height:44px;")}
-                >
-                  Ton navigateur ne sait pas lire l&apos;audio.
-                </audio>
-                <div style={s("display:flex; gap:12px; align-items:center; font-size:12.5px; color:var(--tertiaire); flex-wrap:wrap;")}>
-                  {ligne.note_vocale_duree ? (
-                    <span>Durée annoncée : {duree(ligne.note_vocale_duree)}</span>
-                  ) : null}
-                  <a
-                    href={piece(ligne.note_vocale, true)}
-                    style={s("color:var(--vert-fonce); font-weight:700;")}
-                  >
-                    Télécharger le fichier
-                  </a>
-                </div>
-              </div>
+              <Lecteur
+                /* La clé remet le lecteur à neuf quand on passe d'un dossier à
+                   l'autre : sans elle, React garderait le même élément `audio`
+                   et, avec lui, la position et la durée du dossier précédent. */
+                key={ligne.note_vocale}
+                src={piece(ligne.note_vocale)}
+                telecharger={piece(ligne.note_vocale, true)}
+                dureeAnnoncee={ligne.note_vocale_duree}
+              />
             ) : (
               <Vide>Aucune note vocale.</Vide>
             )}

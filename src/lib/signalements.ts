@@ -1,4 +1,12 @@
 import { randomInt } from "node:crypto";
+import {
+  ALPHABET,
+  LONGUEUR,
+  PREFIXE,
+  STATUT_DEFAUT,
+  estStatut,
+  type Avancement,
+} from "@/lib/suivi";
 
 /**
  * L'envoi d'un signalement au CMS (Directus).
@@ -35,16 +43,15 @@ function jeton(): string {
 }
 
 /**
- * Alphabet Crockford : ni I, ni L, ni O, ni U, ni 0, ni 1. Une référence est
- * lue au téléphone et recopiée à la main dans un courrier — les caractères qui
- * se confondent en coûtent la relecture.
+ * Une référence neuve, dans l'alphabet tenu par `lib/suivi` — le même des deux
+ * côtés, puisque c'est lui qui relit ce qui est tiré ici.
  */
-const ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
-
 function reference(): string {
   let tirage = "";
-  for (let i = 0; i < 8; i++) tirage += ALPHABET[randomInt(ALPHABET.length)];
-  return `SG-${tirage.slice(0, 4)}-${tirage.slice(4)}`;
+  for (let i = 0; i < LONGUEUR; i++) {
+    tirage += ALPHABET[randomInt(ALPHABET.length)];
+  }
+  return `${PREFIXE}-${tirage.slice(0, 4)}-${tirage.slice(4)}`;
 }
 
 async function codeErreur(reponse: Response): Promise<string | null> {
@@ -232,4 +239,94 @@ export async function enregistrer(
     await nettoyer(montes);
     throw cause;
   }
+}
+
+/* --------------------------------------------------------- le suivi public */
+
+/**
+ * Les seuls champs que la lecture publique demande au CMS.
+ *
+ * La liste est courte par construction et non par filtrage : ce qui n'est pas
+ * demandé ici ne traverse jamais le réseau, et n'a donc pas à être retiré plus
+ * loin. Le jeton public n'a d'ailleurs le droit de lire que ceux-là —
+ * `scripts/directus-signalements.mjs` accorde exactement cette liste.
+ */
+const CHAMPS_SUIVI = [
+  "reference",
+  "statut",
+  "produit",
+  "date_created",
+  "date_updated",
+  "transmis_a",
+  "date_transmission",
+] as const;
+
+type LigneSuivi = {
+  reference?: string | null;
+  statut?: string | null;
+  produit?: string | null;
+  date_created?: string | null;
+  date_updated?: string | null;
+  transmis_a?: string | null;
+  date_transmission?: string | null;
+};
+
+/**
+ * L'avancement d'un dossier, cherché par sa référence.
+ *
+ * `null` veut dire « aucun dossier ne porte cette référence » ; une erreur
+ * levée veut dire que le CMS n'a pas répondu. Les deux ne se confondent pas :
+ * la page annonce l'un comme une saisie à revoir, l'autre comme une panne de
+ * notre côté.
+ *
+ * La référence est posée en paramètre encodé et non concaténée telle quelle :
+ * elle vient d'une saisie, même déjà normalisée.
+ */
+export async function avancement(ref: string): Promise<Avancement | null> {
+  const parametres = new URLSearchParams({
+    "filter[reference][_eq]": ref,
+    fields: CHAMPS_SUIVI.join(","),
+    limit: "1",
+  });
+
+  const reponse = await fetch(
+    `${CMS}/items/${COLLECTION}?${parametres}`,
+    {
+      headers: { authorization: `Bearer ${jeton()}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(DELAI_LIGNE_MS),
+    },
+  );
+
+  if (!reponse.ok) {
+    const code = await codeErreur(reponse);
+    /* Un 403 ici ne dit rien du dossier : il dit que le jeton public n'a pas
+       la lecture de la collection, ou pas celle de ces champs-là. Le nommer
+       évite de chercher du côté de la référence saisie. */
+    throw new Error(
+      `CMS ${reponse.status}${code ? ` (${code})` : ""} — vérifier la lecture de ` +
+        `\`${COLLECTION}\` (${CHAMPS_SUIVI.join(", ")}) sur le jeton public.`,
+    );
+  }
+
+  const corps = (await reponse.json()) as { data?: LigneSuivi[] } | null;
+  const ligne = corps?.data?.[0];
+  if (!ligne) return null;
+
+  return {
+    reference: ligne.reference ?? ref,
+    /* Un statut inconnu de l'application — ajouté au CMS sans être déclaré ici
+       — est ramené au premier temps plutôt qu'affiché tel quel : mieux vaut
+       annoncer moins d'avancement que du charabia. */
+    statut: estStatut(ligne.statut) ? ligne.statut : STATUT_DEFAUT,
+    produit: ligne.produit ?? null,
+    depose: ligne.date_created ?? null,
+    maj: ligne.date_updated ?? null,
+    /* Le nom de l'autorité et la date ne sont montrés qu'une fois le dossier
+       parti : avant, le champ peut être rempli d'un projet de transmission qui
+       n'a pas encore eu lieu, et l'annoncer serait une promesse. */
+    transmisA: ligne.statut === "transmis" ? ligne.transmis_a ?? null : null,
+    dateTransmission:
+      ligne.statut === "transmis" ? ligne.date_transmission ?? null : null,
+  };
 }

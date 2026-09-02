@@ -105,6 +105,22 @@ export async function tableau(): Promise<Tableau> {
   return { total, servis, enAttente: total - servis, parJour: jours, derniers };
 }
 
+/**
+ * Le seul nombre d'adresses encore en attente d'envoi.
+ *
+ * Le menu de flanc l'affiche sur toutes les pages : il lui faut ce compte-là
+ * et rien d'autre, sans payer la lecture des deux cents dernières inscriptions
+ * que fait `tableau`.
+ */
+export async function fileEnAttente(): Promise<number> {
+  const brut = await appeler(
+    "?limit=1&meta=filter_count&filter[plan_sent][_eq]=false",
+  );
+  return (
+    (brut as { meta?: { filter_count?: number } } | null)?.meta?.filter_count ?? 0
+  );
+}
+
 /** Les adresses encore en attente, par tranche, pour l'envoi de campagne. */
 export async function trancheEnAttente(taille: number): Promise<Abonne[]> {
   const brut = await appeler(
