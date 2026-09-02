@@ -226,9 +226,34 @@ Cette initiative est entièrement citoyenne.
             </p>
           </div>
 
-        
-
-          
+          {/* Nous suivre. Placé juste après le formulaire : celui qui vient de
+              laisser son adresse est aussi celui qui veut les nouvelles entre
+              deux e-mails. */}
+          <div style={s(monte("1.35s") + " display:flex; flex-direction:column; align-items:center; gap:10px;")}>
+            <span style={s("font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--tertiaire);")}>
+              Nous suivre
+            </span>
+            <a
+              href="https://x.com/30JPLJP_221"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={s("display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:0 18px; border:var(--trait-fin) solid var(--bordure); border-radius:var(--r-bouton); background:var(--carte); color:var(--noir); font-size:15px; font-weight:700; text-decoration:none;")}
+            >
+              {/* Le logo X, en aplat : il se lit à cette taille là où le mot
+                  « Twitter » ne se lit plus. */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="15"
+                height="15"
+                fill="currentColor"
+                style={s("display:block;")}
+              >
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+              @30JPLJP_221
+            </a>
+          </div>
         </main>
 
         {/* Le programme passe avant la citation : c'est le seul contenu daté
@@ -238,48 +263,6 @@ Cette initiative est entièrement citoyenne.
           <Programme />
         </div>
       </div>
-
-      {/* L'appel, cité tel qu'il a été publié. Il vit sous la hauteur d'écran :
-          la maquette tient en un plein écran, le texte source ne doit pas le
-          rompre, mais il n'a pas à disparaître pour autant. */}
-      <section style={s("width:100%; max-width:680px; margin:0 auto; padding:0 28px 56px;")}>
-        <figure style={s(CARTE + " margin:0; padding:26px 28px; animation:jp-monte .8s cubic-bezier(.16,1,.3,1) 1.55s both;")}>
-          <blockquote style={s("margin:0; display:flex; flex-direction:column; gap:14px;")}>
-            {APPEL.map((paragraphe) => (
-              <p
-                key={paragraphe}
-                style={sx("margin:0; line-height:1.6; text-wrap:pretty;", {
-                  fontSize: paragraphe === "RT" ? "15px" : "16.5px",
-                  fontWeight: paragraphe === "RT" ? 700 : 400,
-                  color: paragraphe === "RT" ? "var(--tertiaire)" : "var(--texte-2)",
-                })}
-              >
-                {paragraphe}
-              </p>
-            ))}
-          </blockquote>
-          <figcaption style={s("margin-top:20px; padding-top:16px; border-top:1px solid var(--bordure-claire); font-size:13.5px; color:var(--tertiaire);")}>
-            Publié par{" "}
-            <a
-              href={SOURCE.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={s("font-weight:700; color:var(--vert);")}
-            >
-              {SOURCE.auteur}
-            </a>{" "}
-            sur X ·{" "}
-            <a
-              href={SOURCE.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={s("color:var(--tertiaire); text-decoration:underline;")}
-            >
-              voir la publication d&apos;origine
-            </a>
-          </figcaption>
-        </figure>
-      </section>
 
       <footer style={s("border-top:1px solid var(--bordure); padding:20px 28px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap; font-size:13px; color:var(--tertiaire);")}>
         <span>Yombalco · 30JPLJP · une campagne citoyenne</span>
