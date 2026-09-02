@@ -15,9 +15,20 @@ import {
   type Message,
 } from "@/lib/admin/campagne";
 import { lireCsv } from "@/lib/admin/csv";
+import { lister, modifier } from "@/lib/admin/signalements";
 import { estAdresseValide, normaliserAdresse } from "@/lib/adresse";
 import { exigerSession, fermerSession, ouvrirSession } from "@/lib/admin/session";
-import type { EtatConnexion, EtatEnvoi, EtatImport } from "@/lib/admin/etats";
+import {
+  estStatut,
+  PAGE_VIDE,
+  type EtatConnexion,
+  type EtatEnvoi,
+  type EtatImport,
+  type FiltreSignalements,
+  type MajSignalement,
+  type PageSignalements,
+  type Signalement,
+} from "@/lib/admin/etats";
 
 /* Chaque action revérifie la session. Une action serveur est une route HTTP à
    part entière : le fait que la page qui la déclare soit protégée n'empêche
@@ -261,6 +272,115 @@ export async function apercu(message: Message): Promise<string> {
     },
     "destinataire@exemple.sn",
   );
+}
+
+/* --------------------------------------------------------------------------
+   Signalements citoyens
+   -------------------------------------------------------------------------- */
+
+/* Les mêmes bornes que le CMS : `transmis_a` est un `varchar(200)`, et une note
+   interne plus longue que cela n'est plus une note mais une pièce du dossier. */
+const TRANSMIS_A_MAX = 200;
+const NOTE_INTERNE_MAX = 8000;
+
+const UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Coupe une saisie d'opérateur ; la chaîne vide devient `null`, pas `""`. */
+function propre(valeur: string | null, max: number): string | null {
+  if (typeof valeur !== "string") return null;
+  /* Mêmes retraits que sur la saisie publique : un caractère de contrôle n’a
+     rien à faire dans un texte humain et casse certains pilotes de base. La
+     tabulation et le retour à la ligne restent — une note interne s’écrit en
+     paragraphes. */
+  const net = valeur
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .trim();
+  return net ? net.slice(0, max) : null;
+}
+
+/**
+ * Une date d'interface (`datetime-local`) remise en ISO, ou rien.
+ *
+ * Le champ arrive sans fuseau (« 2026-09-02T14:30 »), et `new Date` lirait
+ * alors l'heure du serveur — UTC en production, celle du poste en
+ * développement. Le backoffice affiche et saisit tout à l'heure de Dakar
+ * (UTC+0 toute l'année) : le `Z` est ajouté pour le dire explicitement, faute
+ * de quoi une transmission notée à 14:30 reviendrait à 12:30 depuis un serveur
+ * décalé.
+ */
+function horodatage(valeur: string | null): string | null {
+  if (!valeur) return null;
+  const marque = /(Z|[+-]\d{2}:?\d{2})$/.test(valeur) ? valeur : `${valeur}Z`;
+  const date = new Date(marque);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+/**
+ * Une page de la file de traitement.
+ *
+ * Une action et non un chargement de page : les filtres et la pagination
+ * changent souvent, et recharger la route `/admin` entière rejouerait le
+ * tableau de bord et la liste de diffusion à chaque frappe dans la recherche.
+ *
+ * L'erreur est portée dans la réponse plutôt que levée : la file est une
+ * section parmi d'autres, un CMS muet ne doit pas emporter la campagne et
+ * l'import avec elle.
+ */
+export async function chargerSignalements(
+  filtre: FiltreSignalements,
+): Promise<PageSignalements> {
+  try {
+    await exigerSession();
+    return await lister(filtre);
+  } catch (cause) {
+    console.error("[admin] lecture des signalements impossible :", cause);
+    return {
+      ...PAGE_VIDE,
+      page: Math.max(1, Math.floor(filtre.page) || 1),
+      erreur:
+        cause instanceof Error ? cause.message : "Signalements illisibles.",
+    };
+  }
+}
+
+/**
+ * Enregistre le suivi d'un dossier.
+ *
+ * Seuls le statut, la transmission et la note interne partent au CMS : ce que
+ * le signalant a déposé n'est pas modifiable depuis ici. Un témoignage
+ * réécrit par celui qui l'instruit ne vaut plus rien devant l'autorité qui le
+ * recevra.
+ */
+export async function enregistrerSignalement(
+  id: string,
+  maj: MajSignalement,
+): Promise<{ ligne: Signalement | null; erreur: string | null }> {
+  try {
+    await exigerSession();
+
+    if (!UUID.test(id)) {
+      return { ligne: null, erreur: "Dossier inconnu." };
+    }
+    if (!estStatut(maj.statut)) {
+      return { ligne: null, erreur: "Statut inconnu." };
+    }
+
+    const ligne = await modifier(id, {
+      statut: maj.statut,
+      transmis_a: propre(maj.transmis_a, TRANSMIS_A_MAX),
+      date_transmission: horodatage(maj.date_transmission),
+      note_interne: propre(maj.note_interne, NOTE_INTERNE_MAX),
+    });
+    return { ligne, erreur: null };
+  } catch (cause) {
+    console.error("[admin] écriture du signalement impossible :", cause);
+    return {
+      ligne: null,
+      erreur:
+        cause instanceof Error ? cause.message : "Enregistrement impossible.",
+    };
+  }
 }
 
 /** Envoi d'essai à une seule adresse, sans toucher à la file. */

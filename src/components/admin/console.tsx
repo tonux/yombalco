@@ -10,10 +10,11 @@ import {
   importer,
   reouvrirFile,
 } from "@/app/admin/actions";
-import { IMPORT_INITIAL } from "@/lib/admin/etats";
+import { IMPORT_INITIAL, type PageSignalements } from "@/lib/admin/etats";
 import type { Tableau } from "@/lib/admin/abonnes";
 import { s, sx } from "@/lib/poc/style";
 import { Ruban } from "@/components/poc/logo";
+import { Signalements } from "@/components/admin/signalements";
 
 const CARTE =
   "background:var(--carte); border:var(--trait-fin) solid var(--bordure);" +
@@ -44,7 +45,13 @@ const boutonPale = (actif: boolean) =>
     cursor: actif ? "pointer" : "not-allowed",
   });
 
-export function Console({ debut }: { debut: Tableau }) {
+export function Console({
+  debut,
+  signalements,
+}: {
+  debut: Tableau;
+  signalements: PageSignalements;
+}) {
   const router = useRouter();
 
   return (
@@ -72,6 +79,9 @@ export function Console({ debut }: { debut: Tableau }) {
 
       <main style={s("max-width:940px; margin:0 auto; padding:16px 24px 64px; display:flex; flex-direction:column; gap:20px;")}>
         <Chiffres t={debut} />
+        {/* La file de traitement passe avant la campagne : c'est le travail
+            quotidien du backoffice, l'envoi est ponctuel. */}
+        <Signalements debut={signalements} />
         <Envoi t={debut} rafraichir={() => router.refresh()} />
         <Import rafraichir={() => router.refresh()} />
         <Derniers t={debut} />

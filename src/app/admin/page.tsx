@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Connexion } from "@/components/admin/connexion";
 import { Console } from "@/components/admin/console";
 import { tableau } from "@/lib/admin/abonnes";
+import { lister } from "@/lib/admin/signalements";
+import { FILTRE_INITIAL, PAGE_VIDE, type PageSignalements } from "@/lib/admin/etats";
 import { configurationAdmin, sessionValide } from "@/lib/admin/session";
 
 /* La session vit dans un cookie : la page ne peut pas être mise en cache, sinon
@@ -33,7 +35,14 @@ export default async function AdminPage() {
   if (!(await sessionValide())) return <Connexion />;
 
   try {
-    return <Console debut={await tableau()} />;
+    /* La liste de diffusion et la file de signalements sont demandées de
+       front : deux allers-retours au CMS l'un après l'autre doubleraient
+       l'attente devant une page blanche. */
+    const [debut, signalements] = await Promise.all([
+      tableau(),
+      premiereFile(),
+    ]);
+    return <Console debut={debut} signalements={signalements} />;
   } catch (cause) {
     console.error("[admin] lecture du CMS impossible :", cause);
     return (
@@ -43,6 +52,27 @@ export default async function AdminPage() {
         <code> yombal_register</code>, puis recharge.
       </Avis>
     );
+  }
+}
+
+/**
+ * La première page de signalements, dont l'échec ne fait pas tomber la console.
+ *
+ * Un CMS qui ne rend pas la liste de diffusion est un backoffice sans objet, et
+ * la page le dit franchement. Une collection de signalements absente ou
+ * inaccessible, elle, est un cas ordinaire — le schéma n'a peut-être pas encore
+ * été posé par `scripts/directus-signalements.mjs`. La campagne et l'import
+ * continuent de fonctionner ; c'est la section qui porte son propre message.
+ */
+async function premiereFile(): Promise<PageSignalements> {
+  try {
+    return await lister(FILTRE_INITIAL);
+  } catch (cause) {
+    console.error("[admin] lecture des signalements impossible :", cause);
+    return {
+      ...PAGE_VIDE,
+      erreur: cause instanceof Error ? cause.message : "Signalements illisibles.",
+    };
   }
 }
 
