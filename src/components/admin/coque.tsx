@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { deconnecter } from "@/app/admin/actions";
+import { deconnecter } from "@/app/yombal-admin/actions";
+import { PAGES } from "@/lib/admin/chemin";
 import { Ruban } from "@/components/poc/logo";
 import { s } from "@/lib/poc/style";
 
@@ -80,15 +81,15 @@ export function Coque({
   const chemin = usePathname();
 
   const entrees: Entree[] = [
-    { href: "/admin", libelle: "Tableau de bord", icone: "bord" },
+    { href: PAGES.bord, libelle: "Tableau de bord", icone: "bord" },
     {
-      href: "/admin/signalements",
+      href: PAGES.signalements,
       libelle: "Signalements",
       icone: "dossiers",
       compteur: aTraiter,
     },
     {
-      href: "/admin/abonnes",
+      href: PAGES.abonnes,
       libelle: "Abonnés",
       icone: "liste",
       compteur: enAttente,
@@ -114,11 +115,11 @@ export function Coque({
 
         <nav className="bo-nav" aria-label="Sections du backoffice">
           {entrees.map((entree) => {
-            /* `/admin` ne s'allume que sur lui-même : sans l'égalité stricte, le
-               tableau de bord resterait actif sur toutes les sous-pages. */
+            /* La racine ne s'allume que sur elle-même : sans l'égalité stricte,
+               le tableau de bord resterait actif sur toutes les sous-pages. */
             const actif =
-              entree.href === "/admin"
-                ? chemin === "/admin"
+              entree.href === PAGES.bord
+                ? chemin === PAGES.bord
                 : chemin.startsWith(entree.href);
 
             return (

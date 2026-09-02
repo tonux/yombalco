@@ -8,7 +8,7 @@ import { fileEnAttente } from "@/lib/admin/abonnes";
 import { STATUT_DEFAUT } from "@/lib/admin/etats";
 import { configurationAdmin, sessionValide } from "@/lib/admin/session";
 
-/* La session vit dans un cookie : rien de ce qui est sous /admin ne peut être
+/* La session vit dans un cookie : rien de ce qui est sous le backoffice ne peut être
    mis en cache, sinon le travail d'une séance serait resservi à la suivante. */
 export const dynamic = "force-dynamic";
 

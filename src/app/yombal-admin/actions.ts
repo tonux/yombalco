@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { BACKOFFICE } from "@/lib/admin/chemin";
 import {
   adressesConnues,
   ajouter,
@@ -51,13 +52,13 @@ export async function connecter(
     return { erreur: "Identifiant ou mot de passe incorrect." };
   }
 
-  revalidatePath("/admin");
+  revalidatePath(BACKOFFICE);
   return { erreur: null };
 }
 
 export async function deconnecter(): Promise<void> {
   await fermerSession();
-  revalidatePath("/admin");
+  revalidatePath(BACKOFFICE);
 }
 
 /**
@@ -100,7 +101,7 @@ export async function importer(
     const neuves = lecture.emails.filter((e) => !connues.has(e));
     const { ajoutes, ignores } = await ajouter(neuves);
 
-    revalidatePath("/admin");
+    revalidatePath(BACKOFFICE);
     return {
       statut: "ok",
       message: `${ajoutes} adresse${ajoutes > 1 ? "s" : ""} ajoutée${ajoutes > 1 ? "s" : ""}.`,
@@ -216,7 +217,7 @@ export async function envoyer(message: Message): Promise<EtatEnvoi> {
     );
 
     const reste = await trancheEnAttente(1);
-    revalidatePath("/admin");
+    revalidatePath(BACKOFFICE);
     return {
       statut: reste.length ? "encours" : "fini",
       envoyes: resultat.envoyes,
@@ -243,7 +244,7 @@ export async function reouvrirFile(): Promise<{ remis: number; erreur: string | 
   try {
     await exigerSession();
     const remis = await rearmer();
-    revalidatePath("/admin");
+    revalidatePath(BACKOFFICE);
     return { remis, erreur: null };
   } catch (cause) {
     console.error("[admin] réarmement impossible :", cause);
@@ -320,7 +321,7 @@ function horodatage(valeur: string | null): string | null {
  * Une page de la file de traitement.
  *
  * Une action et non un chargement de page : les filtres et la pagination
- * changent souvent, et recharger la route `/admin` entière rejouerait le
+ * changent souvent, et recharger le backoffice entier rejouerait le
  * tableau de bord et la liste de diffusion à chaque frappe dans la recherche.
  *
  * L'erreur est portée dans la réponse plutôt que levée : la file est une

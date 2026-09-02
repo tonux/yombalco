@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { chargerSignalements, enregistrerSignalement } from "@/app/admin/actions";
+import { chargerSignalements, enregistrerSignalement } from "@/app/yombal-admin/actions";
 import {
   marqueStatut,
   statutDe,
@@ -14,11 +14,10 @@ import { duree } from "@/lib/signalement";
 import { s, sx } from "@/lib/poc/style";
 import { CARTE } from "@/components/admin/style";
 import { Lecteur } from "@/components/admin/lecteur";
-
 /* Les pièces ne sortent jamais du CMS en direct : elles passent par la route
-   de relais, qui vérifie la session avant d'aller les chercher. */
-const piece = (id: string, telecharger = false) =>
-  `/admin/fichier/${id}${telecharger ? "?telecharger=1" : ""}`;
+   de relais, qui vérifie la session avant d'aller les chercher. Son adresse
+   suit celle du backoffice, tenue en un seul endroit. */
+import { piece } from "@/lib/admin/chemin";
 
 const CHAMP =
   "width:100%; padding:11px 13px; font-size:14.5px; font-family:inherit;" +

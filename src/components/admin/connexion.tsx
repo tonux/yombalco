@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { connecter } from "@/app/admin/actions";
+import { connecter } from "@/app/yombal-admin/actions";
 import { CONNEXION_INITIALE } from "@/lib/admin/etats";
 import { s, sx } from "@/lib/poc/style";
 import { Ruban } from "@/components/poc/logo";

@@ -1,7 +1,7 @@
 /**
  * Vocabulaire partagé entre les formulaires du backoffice et leurs actions.
  *
- * Ces types vivent ici et non dans `app/admin/actions.ts` pour la même raison
+ * Ces types vivent ici et non dans `app/yombal-admin/actions.ts` pour la même raison
  * que ceux de l'inscription : un fichier « use server » ne peut rien exporter
  * d'autre que des fonctions asynchrones.
  */
@@ -62,7 +62,7 @@ export type Signalement = {
   commune: string | null;
   contact: string | null;
   description: string | null;
-  /** Identifiants de médiathèque : ils ne s'ouvrent que par `/admin/fichier`. */
+  /** Identifiants de médiathèque : ils ne s'ouvrent que par la route de relais du backoffice. */
   note_vocale: string | null;
   note_vocale_duree: number | null;
   photo_1: string | null;

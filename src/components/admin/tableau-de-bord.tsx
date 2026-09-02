@@ -3,6 +3,7 @@ import { STATUTS, statutDe } from "@/lib/admin/etats";
 import type { Tableau } from "@/lib/admin/abonnes";
 import { s, sx } from "@/lib/poc/style";
 import { CARTE, TITRE_SECTION } from "@/components/admin/style";
+import { PAGES } from "@/lib/admin/chemin";
 
 /**
  * Les chiffres, et rien d'autre.
@@ -190,7 +191,7 @@ export function TableauDeBord({
       <section>
         <Rubrique
           titre="Signalements citoyens"
-          vers="/admin/signalements"
+          vers={PAGES.signalements}
           action="Ouvrir la file"
         />
 
@@ -223,7 +224,7 @@ export function TableauDeBord({
       <section>
         <Rubrique
           titre="Liste de diffusion"
-          vers="/admin/abonnes"
+          vers={PAGES.abonnes}
           action="Ouvrir les abonnés"
         />
 

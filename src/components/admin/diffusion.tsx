@@ -8,7 +8,7 @@ import {
   essai,
   importer,
   reouvrirFile,
-} from "@/app/admin/actions";
+} from "@/app/yombal-admin/actions";
 import { IMPORT_INITIAL } from "@/lib/admin/etats";
 import type { Tableau } from "@/lib/admin/abonnes";
 import { s, sx } from "@/lib/poc/style";
