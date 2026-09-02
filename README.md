@@ -95,6 +95,101 @@ règle `@keyframes` n'a pas d'équivalent dans l'attribut `style`. Sous
 d'itérations à 1 : les entrées se figent sur leur dernière image au lieu de
 disparaître, et les boucles s'arrêtent au lieu de tourner à vide.
 
+## Signalements citoyens (`/signaler`)
+
+Le premier service **réellement en fonction** : ce que le visiteur envoie part
+au CMS et n'a rien de fictif. La route est ouverte quel que soit `COMING_SOON`
+— le signalement n'attend pas l'ouverture de la plateforme — et la page
+d'attente y renvoie par un bouton.
+
+L'engagement est énoncé en tête de page, avant le formulaire : les signalements
+sont **collectés, documentés et transmis aux autorités compétentes**, sans
+distinction de secteur, de marque, d'entreprise ou de service, public comme
+privé. Rien dans le schéma ni dans le formulaire ne restreint le périmètre : le
+produit est en saisie libre, et le secteur ne sert qu'à orienter le dossier.
+
+Ce que le visiteur peut donner :
+
+| | |
+|---|---|
+| Produit ou service | **obligatoire**, saisie libre, plus un secteur et une marque facultatifs |
+| Localité | région (liste des quatorze, plus la diaspora), commune libre, contact — ou **rien du tout** |
+| Photos | zéro, une ou deux |
+| Description | texte libre **ou** note vocale, enregistrée depuis le navigateur |
+
+La seule exigence de fond, en plus du nom : **au moins une preuve** — une
+photo, une description ou une note vocale. Le nom d'un produit seul ne
+documente rien.
+
+**L'anonymat n'est pas un affichage.** La case cochée, ni la région, ni la
+commune, ni le contact ne sont envoyés ; et la route les écarterait de toute
+façon, pour qu'un champ rempli avant que la case ne soit cochée ne se retrouve
+pas en base à l'insu de qui l'a décochée.
+
+**Les photos sont ré-encodées dans le navigateur** (`src/lib/photo.ts`) avant
+l'envoi. Le poids en est la raison visible — de 6 Mo à 300 Ko, ce qui change
+tout sur une connexion mobile — mais pas la seule : le passage par un canevas
+ne recopie que les pixels, et laisse tomber les données EXIF, coordonnées GPS
+comprises. Quelqu'un qui a demandé l'anonymat les enverrait sans le savoir.
+
+Chaque envoi reçoit une **référence** (`SG-XXXX-XXXX`, alphabet sans caractères
+confondables) : c'est le seul moyen de retrouver un dossier anonyme, et la clé
+de suivi auprès des autorités saisies.
+
+### La route, et pourquoi ce n'est pas une action serveur
+
+L'envoi passe par `POST /api/signalement` et non par une action `« use
+server »` : les actions sérialisent leur corps et le plafonnent à 1 Mo, ce qui
+refuserait deux photos et une note vocale. Une route lit le `multipart/form-data`
+tel quel.
+
+Elle porte le même champ leurre que l'inscription (`site`), un garde-fou de
+débit de cinq envois par quart d'heure et par adresse
+(`src/lib/limite-debit.ts` — en mémoire, donc par instance : il arrête la
+rafale, pas une campagne organisée), et refait côté serveur tous les contrôles
+que le formulaire fait côté navigateur. Un contrôle de navigateur n'engage
+personne.
+
+Les fichiers partent **avant** la ligne. Si l'écriture échoue, les fichiers
+déjà montés sont effacés et rien n'est enregistré : mieux vaut un envoi à
+refaire qu'un signalement amputé de ses preuves sans que personne ne le sache.
+
+### Créer la collection dans Directus
+
+```bash
+node --env-file=.env scripts/directus-signalements.mjs
+```
+
+Le script crée `yombal_signalement` : la collection, ses champs, les relations
+vers `directus_files` pour les photos et la note vocale, et le dossier de
+médiathèque. Il est **idempotent** — il relit ce qui existe avant d'écrire, ne
+recrée jamais un champ présent et ne touche à aucune donnée. On peut donc le
+rejouer après avoir ajouté un champ, sur une instance en production.
+
+Il lui faut un jeton **administrateur** (`DIRECTUS_ADMIN_TOKEN`, à défaut
+`ADMIN_TOKEN`). En sortie, il imprime l'identifiant du dossier à reporter dans
+`DIRECTUS_DOSSIER_SIGNALEMENTS`, puis la liste des droits à accorder au jeton
+public. En lui passant `DIRECTUS_POLICY_ID` — la police du visiteur public sous
+Directus 11, le rôle sous Directus 10 — il les accorde lui-même au lieu de les
+imprimer.
+
+Sans ces droits, le formulaire reçoit des 403 : le message affiché reste
+générique, le journal serveur dit lequel manque.
+
+Un droit mérite d'être signalé à part, parce qu'il ne se manifeste pas par un
+403 : la **lecture** de `directus_files`. Sans elle, Directus accepte bien le
+téléversement, puis répond `204` sans corps — l'identifiant du fichier n'arrive
+jamais, la photo ne peut plus être rattachée et l'envoi échoue alors que le
+fichier, lui, est en médiathèque. La lecture de `id` suffit à le débloquer. La
+lecture de `yombal_signalement` est en revanche facultative : la référence est
+tirée avant l'écriture, l'application n'a jamais besoin de relire sa ligne.
+
+Deux listes vivent en double, dans `src/lib/signalement.ts` et dans le script :
+les régions et les secteurs. Le script tourne hors du bundle Next, sans
+TypeScript ni résolution d'alias, et ne peut pas les importer. **Si l'une bouge,
+bouger l'autre** — sinon le formulaire proposera un choix que la validation du
+CMS refusera.
+
 ## Les sept écrans
 
 Une seule page, sept vues, un état partagé — comme dans la maquette.
@@ -120,9 +215,16 @@ src/
   app/
     page.tsx               l'aiguillage : page d'attente ou prototype
     poc/page.tsx           le prototype, toujours joignable
+    signaler/page.tsx      le signalement citoyen, en service
+    api/signalement/       la route qui reçoit photos, note vocale et ligne
     actions.ts             inscription à la liste de diffusion (« use server »)
     layout.tsx             layout et styles globaux
   lib/inscription.ts       le vocabulaire partagé du formulaire
+  lib/signalement.ts       listes, bornes et noms de champs, des deux côtés
+  lib/signalements.ts      l'envoi au CMS : fichiers puis ligne (serveur seul)
+  lib/photo.ts             réduction et effacement des EXIF (navigateur seul)
+  lib/limite-debit.ts      le garde-fou de débit de la route
+  components/signaler/     le formulaire, les photos, la note vocale
   components/bientot/      la page d'attente
   components/poc/
     shell.tsx              bandeau, ruban, en-tête, onglets, pied de page
@@ -188,9 +290,13 @@ recette 16.8. Rien n'est persisté : l'état vit dans la session du navigateur.
 
 ## Ce que le POC ne fait pas
 
-Pas de base de données, pas d'authentification, pas d'envoi d'alertes, pas de
-carte, pas d'upload réel de photo. Ces briques sont décrites dans le cahier des
-charges et restent à implémenter.
+Pas d'authentification, pas d'envoi d'alertes, pas de carte. Ces briques sont
+décrites dans le cahier des charges et restent à implémenter.
+
+La vue « Signaler » du prototype reste une **maquette** : elle ne persiste rien
+et sa file de modération vit dans la session du navigateur. Le signalement
+réel, lui, est sur `/signaler` (voir plus haut) — c'est là que photos et notes
+vocales partent vraiment au CMS.
 
 ## Note
 

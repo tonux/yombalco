@@ -212,6 +212,24 @@ export function Bientot({
             </p>
           </div>
 
+          {/* Le signalement n'attend pas l'ouverture : c'est le seul service
+              déjà en fonction, et la page d'attente serait un mur sans lui. */}
+          <div style={s(monte("1.2s") + " display:flex; flex-direction:column; align-items:center; gap:8px;")}>
+            <a
+              href="/signaler"
+              style={s("display:inline-flex; align-items:center; gap:10px; min-height:54px; padding:0 22px; border:var(--trait) solid var(--noir); border-radius:var(--r-bouton); background:var(--jaune); color:var(--noir); font-size:15.5px; font-weight:700; text-decoration:none;")}
+            >
+              <span
+                aria-hidden="true"
+                style={s("width:9px; height:9px; border-radius:999px; background:var(--rouge); display:block;")}
+              />
+              Signaler un abus maintenant
+            </a>
+            <span style={s("font-size:12.5px; color:var(--tertiaire);")}>
+              Ouvert dès aujourd&apos;hui — anonyme si tu le souhaites.
+            </span>
+          </div>
+
           <p style={s(monte("1.25s") + " margin:0; max-width:560px; font-size:13px; line-height:1.55; color:var(--tertiaire);")}>
             La campagne ne cible qu&apos;un produit à la fois, sur des relevés
             vérifiés, avec des alternatives publiées : l&apos;action ne repose pas
