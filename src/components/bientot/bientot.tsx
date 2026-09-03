@@ -244,7 +244,7 @@ Cette initiative est entièrement citoyenne.
               Nous suivre
             </span>
             <a
-              href="https://x.com/30JPLJP_221"
+              href="https://x.com/30JPLJP_SN"
               target="_blank"
               rel="noopener noreferrer"
               style={s("display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:0 18px; border:var(--trait-fin) solid var(--bordure); border-radius:var(--r-bouton); background:var(--carte); color:var(--noir); font-size:15px; font-weight:700; text-decoration:none;")}
