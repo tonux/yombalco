@@ -142,15 +142,71 @@ export const statutDe = (valeur: string | null): Statut =>
 export const marqueStatut = (valeur: string | null) =>
   STATUTS.find((s) => s.valeur === statutDe(valeur))!;
 
-/** Ce que la liste sait filtrer. `statut: null` veut dire « tous ». */
+/**
+ * La couleur d'un statut dans une barre, qui n'est pas celle de sa pastille.
+ *
+ * Une pastille porte du texte : son fond doit rester pâle. Un segment de barre
+ * ne porte rien, il doit se distinguer de son voisin — et deux statuts partagent
+ * le même fond pâle (« nouveau » et « classé »), ce qui donnerait deux gris
+ * identiques dans la même barre et une légende qui ne légende plus rien.
+ */
+const TEINTES: Record<Statut, string> = {
+  nouveau: "var(--gris-clair)",
+  en_verification: "var(--jaune)",
+  documente: "var(--vert-bordure)",
+  transmis: "var(--vert)",
+  classe: "var(--tertiaire)",
+  rejete: "var(--rouge)",
+};
+
+export const teinteStatut = (valeur: string | null): string =>
+  TEINTES[statutDe(valeur)];
+
+/**
+ * Les deux statuts qui attendent quelqu'un.
+ *
+ * Un dossier neuf et un dossier en cours de vérification sont l'un et l'autre du
+ * travail ouvert : c'est ce nombre-là que porte la pastille du menu, le tableau
+ * de bord et chaque carte de secteur — d'où un seul endroit pour le calculer.
+ */
+export const A_TRAITER: readonly Statut[] = ["nouveau", "en_verification"];
+
+export const nombreATraiter = (compteurs: Record<string, number>): number =>
+  A_TRAITER.reduce((somme, statut) => somme + (compteurs[statut] ?? 0), 0);
+
+/** Ce qu'un secteur pèse dans la file, statut par statut. */
+export type CompteSecteur = {
+  /** `null` : des dossiers sont arrivés sans secteur renseigné. */
+  secteur: string | null;
+  total: number;
+  /** Clés de `STATUTS` ; les statuts absents du secteur n'y figurent pas. */
+  parStatut: Record<string, number>;
+};
+
+/**
+ * La valeur de filtre qui désigne les dossiers sans secteur.
+ *
+ * `null` veut déjà dire « tous les secteurs » ; il fallait une seconde valeur
+ * pour « ceux qui n'en portent pas », et la chaîne vide ne peut être le nom
+ * d'aucun secteur réel.
+ */
+export const SANS_SECTEUR = "";
+
+/**
+ * Ce que la liste sait filtrer. `statut: null` et `secteur: null` veulent dire
+ * « tous » ; attention, `secteur` se teste contre `null` et non par sa
+ * véracité — `SANS_SECTEUR` est un filtre, pas une absence de filtre.
+ */
 export type FiltreSignalements = {
   statut: string | null;
+  secteur: string | null;
   recherche: string;
   page: number;
 };
 
 export const FILTRE_INITIAL: FiltreSignalements = {
   statut: null,
+  secteur: null,
   recherche: "",
   page: 1,
 };
@@ -161,6 +217,8 @@ export type PageSignalements = {
   total: number;
   /** Par statut et sans filtre : c'est ce que portent les onglets. */
   compteurs: Record<string, number>;
+  /** Par secteur et sans filtre, du plus lourd au plus léger. */
+  secteurs: CompteSecteur[];
   page: number;
   pages: number;
   erreur: string | null;
@@ -170,6 +228,7 @@ export const PAGE_VIDE: PageSignalements = {
   lignes: [],
   total: 0,
   compteurs: {},
+  secteurs: [],
   page: 1,
   pages: 0,
   erreur: null,

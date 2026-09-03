@@ -5,7 +5,7 @@ import { Coque } from "@/components/admin/coque";
 import { Avis } from "@/components/admin/avis";
 import { compteursParStatut } from "@/lib/admin/signalements";
 import { fileEnAttente } from "@/lib/admin/abonnes";
-import { STATUT_DEFAUT } from "@/lib/admin/etats";
+import { nombreATraiter } from "@/lib/admin/etats";
 import { configurationAdmin, sessionValide } from "@/lib/admin/session";
 
 /* La session vit dans un cookie : rien de ce qui est sous le backoffice ne peut être
@@ -54,9 +54,7 @@ export default async function AdminLayout({
      (`null`) sans empêcher la page demandée de se rendre — elle dira elle-même
      ce qui ne va pas, avec le détail qu'il faut. */
   const [aTraiter, enAttente] = await Promise.all([
-    compteursParStatut()
-      .then((c) => (c[STATUT_DEFAUT] ?? 0) + (c.en_verification ?? 0))
-      .catch(() => null),
+    compteursParStatut().then(nombreATraiter).catch(() => null),
     fileEnAttente().catch(() => null),
   ]);
 

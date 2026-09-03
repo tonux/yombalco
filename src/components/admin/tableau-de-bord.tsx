@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { STATUTS, statutDe } from "@/lib/admin/etats";
+import { nombreATraiter, STATUTS, teinteStatut } from "@/lib/admin/etats";
 import type { Tableau } from "@/lib/admin/abonnes";
 import { s, sx } from "@/lib/poc/style";
 import { CARTE, TITRE_SECTION } from "@/components/admin/style";
@@ -106,7 +106,7 @@ function Repartition({ compteurs }: { compteurs: Record<string, number> }) {
             title={`${p.libelle} — ${p.nombre}`}
             style={sx("height:100%;", {
               width: `${(p.nombre / total) * 100}%`,
-              background: p.fond === "var(--bordure-claire)" ? "var(--gris-clair)" : p.fond,
+              background: teinteStatut(p.valeur),
             })}
           />
         ))}
@@ -121,7 +121,7 @@ function Repartition({ compteurs }: { compteurs: Record<string, number> }) {
             <span
               aria-hidden="true"
               style={sx("width:9px; height:9px; border-radius:3px; display:block;", {
-                background: p.fond === "var(--bordure-claire)" ? "var(--gris-clair)" : p.fond,
+                background: teinteStatut(p.valeur),
               })}
             />
             {p.libelle}
@@ -179,12 +179,10 @@ export function TableauDeBord({
     ? Object.values(dossiers).reduce((a, b) => a + b, 0)
     : 0;
 
-  /* « À traiter » réunit les deux statuts qui attendent quelqu'un : un dossier
-     neuf et un dossier en cours de vérification sont l'un et l'autre du travail
-     ouvert. C'est le même compte que la pastille du menu. */
-  const aTraiter = dossiers
-    ? (dossiers[statutDe(null)] ?? 0) + (dossiers.en_verification ?? 0)
-    : 0;
+  /* « À traiter » réunit les deux statuts qui attendent quelqu'un. C'est le même
+     compte que la pastille du menu et que les cartes de secteur, d'où un calcul
+     tenu en un seul endroit. */
+  const aTraiter = dossiers ? nombreATraiter(dossiers) : 0;
 
   return (
     <div style={s("display:flex; flex-direction:column; gap:30px;")}>

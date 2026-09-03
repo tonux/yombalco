@@ -13,8 +13,10 @@
  * vit dans `lib/admin/etats.ts`.
  */
 import {
+  SANS_SECTEUR,
   STATUT_DEFAUT,
   statutDe,
+  type CompteSecteur,
   type FiltreSignalements,
   type MajSignalement,
   type PageSignalements,
@@ -117,8 +119,39 @@ const clauseStatut = (valeur: string) =>
     ? { _or: [{ statut: { _eq: valeur } }, { statut: { _null: true } }] }
     : { statut: { _eq: valeur } };
 
+/**
+ * Le filtre d'un secteur.
+ *
+ * Le secteur n'a pas de valeur par défaut au CMS : un dossier déposé avant que
+ * le champ n'existe, ou par un formulaire qui ne l'envoyait pas, vaut `null`.
+ * La chaîne vide est traitée avec lui — c'est le même dossier à instruire, et
+ * personne ne cherche « le secteur nommé rien ».
+ */
+const clauseSecteur = (valeur: string) =>
+  valeur === SANS_SECTEUR
+    ? { _or: [{ secteur: { _null: true } }, { secteur: { _eq: "" } }] }
+    : { secteur: { _eq: valeur } };
+
 const lignesDe = (brut: unknown): Signalement[] =>
   ((brut as { data?: Signalement[] } | null)?.data ?? []) as Signalement[];
+
+/** Une ligne d'agrégat, telle que Directus la rend. */
+type Groupe = {
+  statut?: string | null;
+  secteur?: string | null;
+  count?: number | string | { id?: number | string };
+};
+
+/* Directus renvoie `count` tantôt en nombre, tantôt en objet (`{ id: "4" }`),
+   et toujours en chaîne sur les bases qui comptent en 64 bits. */
+function nombreDe(count: Groupe["count"]): number {
+  const brut = typeof count === "object" && count !== null ? count.id : count;
+  const nombre = Number(brut ?? 0);
+  return Number.isFinite(nombre) ? nombre : 0;
+}
+
+const groupesDe = (brut: unknown): Groupe[] =>
+  ((brut as { data?: Groupe[] } | null)?.data ?? []) as Groupe[];
 
 /**
  * Le nombre de dossiers par statut, sans le filtre courant.
@@ -132,36 +165,73 @@ export async function compteursParStatut(): Promise<Record<string, number>> {
   const brut = await appeler(
     `/items/${COLLECTION}?aggregate[count]=id&groupBy=statut`,
   );
-  const groupes =
-    ((brut as { data?: unknown[] } | null)?.data ?? []) as {
-      statut?: string | null;
-      count?: number | string | { id?: number | string };
-    }[];
 
   const total: Record<string, number> = {};
-  for (const groupe of groupes) {
-    /* Directus renvoie `count` tantôt en nombre, tantôt en objet
-       (`{ id: "4" }`), et toujours en chaîne sur les bases qui comptent en
-       64 bits. */
-    const brutCompte =
-      typeof groupe.count === "object" && groupe.count !== null
-        ? groupe.count.id
-        : groupe.count;
-    const nombre = Number(brutCompte ?? 0);
-    if (!Number.isFinite(nombre)) continue;
+  for (const groupe of groupesDe(brut)) {
     const cle = statutDe(groupe.statut ?? null);
-    total[cle] = (total[cle] ?? 0) + nombre;
+    total[cle] = (total[cle] ?? 0) + nombreDe(groupe.count);
   }
   return total;
 }
 
-/* Dans la file, un agrégat refusé ne doit pas emporter la page : les onglets
-   s'affichent alors sans compteur, et la liste, elle, arrive. */
-const compteursTolerants = (): Promise<Record<string, number>> =>
-  compteursParStatut().catch((cause) => {
-    console.error("[admin] compteurs de signalements indisponibles :", cause);
-    return {};
+/**
+ * La file croisée : chaque secteur, statut par statut.
+ *
+ * Un seul agrégat pour les deux lectures. Le total par statut s'en déduit — le
+ * demander à part ferait un second aller-retour, et surtout deux instantanés
+ * pris à des moments différents : un dossier déposé entre les deux ferait un
+ * onglet et une carte de secteur qui ne s'accordent pas.
+ *
+ * Le nom du secteur est celui écrit dans la ligne, sans table de correspondance
+ * : la liste de `lib/signalement.ts` peut évoluer, et un secteur retiré du
+ * formulaire garde des dossiers à instruire.
+ */
+export async function croiserSecteurs(): Promise<CompteSecteur[]> {
+  const brut = await appeler(
+    `/items/${COLLECTION}?aggregate[count]=id&groupBy=secteur,statut`,
+  );
+
+  const paniers = new Map<string, CompteSecteur>();
+  for (const groupe of groupesDe(brut)) {
+    const nom = groupe.secteur?.trim() || null;
+    const cle = nom ?? SANS_SECTEUR;
+    const panier = paniers.get(cle) ?? { secteur: nom, total: 0, parStatut: {} };
+    const statut = statutDe(groupe.statut ?? null);
+    const nombre = nombreDe(groupe.count);
+    panier.total += nombre;
+    panier.parStatut[statut] = (panier.parStatut[statut] ?? 0) + nombre;
+    paniers.set(cle, panier);
+  }
+
+  /* Du plus lourd au plus léger : ce qui pèse sur la file se lit en premier.
+     « Sans secteur » ferme la marche quel que soit son volume — c'est un défaut
+     de saisie, pas un domaine de la vie chère. */
+  return [...paniers.values()].sort((a, b) => {
+    if (!a.secteur) return 1;
+    if (!b.secteur) return -1;
+    return b.total - a.total || a.secteur.localeCompare(b.secteur, "fr");
   });
+}
+
+/* Dans la file, un agrégat refusé ne doit pas emporter la page : la liste, elle,
+   arrive. `null` distingue le refus d'une base vide — l'un mérite un repli sur
+   l'agrégat simple pour garder les onglets, l'autre non. */
+const croisementTolerant = (): Promise<CompteSecteur[] | null> =>
+  croiserSecteurs().catch((cause) => {
+    console.error("[admin] croisement des secteurs indisponible :", cause);
+    return null;
+  });
+
+/** Le total par statut, replié depuis le croisement déjà lu. */
+function replierParStatut(secteurs: CompteSecteur[]): Record<string, number> {
+  const total: Record<string, number> = {};
+  for (const secteur of secteurs) {
+    for (const [statut, nombre] of Object.entries(secteur.parStatut)) {
+      total[statut] = (total[statut] ?? 0) + nombre;
+    }
+  }
+  return total;
+}
 
 /** Une page de la file de traitement, filtrée et comptée. */
 export async function lister(
@@ -171,6 +241,9 @@ export async function lister(
 
   const conditions: Record<string, unknown>[] = [];
   if (filtre.statut) conditions.push(clauseStatut(filtre.statut));
+  /* Contre `null` et non par véracité : `SANS_SECTEUR` est la chaîne vide, et
+     c'est un filtre à part entière. */
+  if (filtre.secteur !== null) conditions.push(clauseSecteur(filtre.secteur));
 
   const cherche = filtre.recherche.trim().slice(0, 120);
   if (cherche) {
@@ -192,18 +265,28 @@ export async function lister(
     params.set("filter", JSON.stringify({ _and: conditions }));
   }
 
-  const [brut, parStatut] = await Promise.all([
+  const [brut, secteurs] = await Promise.all([
     appeler(`/items/${COLLECTION}?${params}`),
-    compteursTolerants(),
+    croisementTolerant(),
   ]);
 
   const total =
     (brut as { meta?: { filter_count?: number } } | null)?.meta?.filter_count ?? 0;
 
+  /* Le croisement porte les deux agrégats. S'il a échoué — un CMS qui refuse de
+     grouper sur deux champs, un droit manquant sur `secteur` — les onglets se
+     rabattent sur l'agrégat simple : perdre le bandeau des secteurs est un
+     désagrément, perdre la charge de travail par statut serait une file
+     aveugle. */
+  const compteurs = secteurs
+    ? replierParStatut(secteurs)
+    : await compteursParStatut().catch(() => ({}));
+
   return {
     lignes: lignesDe(brut),
     total,
-    compteurs: parStatut,
+    compteurs,
+    secteurs: secteurs ?? [],
     page,
     pages: Math.max(1, Math.ceil(total / PAR_PAGE)),
     erreur: null,

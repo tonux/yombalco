@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { chargerSignalements, enregistrerSignalement } from "@/app/yombal-admin/actions";
 import {
   marqueStatut,
+  SANS_SECTEUR,
   statutDe,
   STATUTS,
   type PageSignalements,
@@ -14,6 +15,7 @@ import { duree } from "@/lib/signalement";
 import { s, sx } from "@/lib/poc/style";
 import { CARTE } from "@/components/admin/style";
 import { Lecteur } from "@/components/admin/lecteur";
+import { ParSecteur } from "@/components/admin/par-secteur";
 /* Les pièces ne sortent jamais du CMS en direct : elles passent par la route
    de relais, qui vérifie la session avant d'aller les chercher. Son adresse
    suit celle du backoffice, tenue en un seul endroit. */
@@ -116,6 +118,7 @@ function Pastille({ statut }: { statut: string | null }) {
 export function Signalements({ debut }: { debut: PageSignalements }) {
   const [etat, setEtat] = useState(debut);
   const [statut, setStatut] = useState<string | null>(null);
+  const [secteur, setSecteur] = useState<string | null>(null);
   const [recherche, setRecherche] = useState("");
   const [numero, setNumero] = useState(1);
   const [ouvertId, setOuvertId] = useState<string | null>(null);
@@ -134,11 +137,13 @@ export function Signalements({ debut }: { debut: PageSignalements }) {
        requêtes dont deux sont déjà périmées quand elles reviennent. */
     const minuteur = setTimeout(() => {
       lancer(async () => {
-        setEtat(await chargerSignalements({ statut, recherche, page: numero }));
+        setEtat(
+          await chargerSignalements({ statut, secteur, recherche, page: numero }),
+        );
       });
     }, 260);
     return () => clearTimeout(minuteur);
-  }, [statut, recherche, numero]);
+  }, [statut, secteur, recherche, numero]);
 
   /* Le dossier ouvert est retenu par son identifiant et non par sa copie : la
      ligne affichée reste ainsi celle de la liste, et se met à jour d'elle-même
@@ -150,19 +155,48 @@ export function Signalements({ debut }: { debut: PageSignalements }) {
     setNumero(1);
   }
 
-  /** Remplace une ligne après enregistrement, et déplace le compteur d'onglet. */
+  function filtrerSecteur(prochain: string | null) {
+    setSecteur(prochain);
+    setNumero(1);
+  }
+
+  /**
+   * Remplace une ligne après enregistrement, et déplace les compteurs.
+   *
+   * Un dossier qui change de statut change d'onglet, et change de segment dans
+   * la barre de son secteur : les deux agrégats sont bougés à la main plutôt que
+   * relus au CMS, pour que l'écran suive l'enregistrement sans recharger la
+   * page qu'on est en train de lire.
+   */
   function remplacer(avant: Signalement, apres: Signalement) {
     setEtat((precedent) => {
-      const compteurs = { ...precedent.compteurs };
       const ancien = statutDe(avant.statut);
       const neuf = statutDe(apres.statut);
-      if (ancien !== neuf) {
-        compteurs[ancien] = Math.max(0, (compteurs[ancien] ?? 1) - 1);
-        compteurs[neuf] = (compteurs[neuf] ?? 0) + 1;
+      if (ancien === neuf) {
+        return {
+          ...precedent,
+          lignes: precedent.lignes.map((l) => (l.id === apres.id ? apres : l)),
+        };
       }
+
+      const compteurs = { ...precedent.compteurs };
+      compteurs[ancien] = Math.max(0, (compteurs[ancien] ?? 1) - 1);
+      compteurs[neuf] = (compteurs[neuf] ?? 0) + 1;
+
+      /* Le secteur, lui, ne bouge pas : le backoffice n'écrit que le suivi. */
+      const cle = apres.secteur?.trim() || null;
+      const secteurs = precedent.secteurs.map((c) => {
+        if (c.secteur !== cle) return c;
+        const parStatut = { ...c.parStatut };
+        parStatut[ancien] = Math.max(0, (parStatut[ancien] ?? 1) - 1);
+        parStatut[neuf] = (parStatut[neuf] ?? 0) + 1;
+        return { ...c, parStatut };
+      });
+
       return {
         ...precedent,
         compteurs,
+        secteurs,
         lignes: precedent.lignes.map((l) => (l.id === apres.id ? apres : l)),
       };
     });
@@ -173,109 +207,139 @@ export function Signalements({ debut }: { debut: PageSignalements }) {
   /* Le titre et l'explication de la file sont portés par la page, pas par ce
      composant : les répéter ici ferait deux en-têtes l'un sur l'autre. */
   return (
-    <section style={s(CARTE)}>
-      {/* Onglets de statut. Le compteur est celui de toute la base, pas celui
-          de la page affichée : c'est la charge de travail qu'on vient voir. */}
-      <div style={s("display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;")}>
-        <Onglet
-          libelle="Tous"
-          nombre={total}
-          actif={statut === null}
-          onClick={() => filtrer(null)}
-        />
-        {STATUTS.map((m) => (
+    <>
+      {/* Le bandeau des secteurs se lit avant la file : il dit sur quoi porte la
+          charge de travail, et sert de filtre pour y entrer. */}
+      <ParSecteur
+        secteurs={etat.secteurs}
+        choisi={secteur}
+        choisir={filtrerSecteur}
+      />
+
+      <section style={s(CARTE)}>
+        {/* Onglets de statut. Le compteur est celui de toute la base, pas celui
+            de la page affichée : c'est la charge de travail qu'on vient voir. */}
+        <div style={s("display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;")}>
           <Onglet
-            key={m.valeur}
-            libelle={m.libelle}
-            nombre={etat.compteurs[m.valeur] ?? 0}
-            actif={statut === m.valeur}
-            onClick={() => filtrer(m.valeur)}
+            libelle="Tous"
+            nombre={total}
+            actif={statut === null}
+            onClick={() => filtrer(null)}
           />
-        ))}
-      </div>
-
-      <div style={s("display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px;")}>
-        <input
-          value={recherche}
-          onChange={(e) => {
-            setRecherche(e.target.value);
-            setNumero(1);
-          }}
-          placeholder="Référence, produit, marque, commune, récit…"
-          style={s(CHAMP + " flex:1; min-width:220px;")}
-        />
-        <span style={s("font-size:13px; color:var(--tertiaire);")}>
-          {enCours
-            ? "Chargement…"
-            : `${etat.total.toLocaleString("fr-FR")} dossier${etat.total > 1 ? "s" : ""}`}
-        </span>
-      </div>
-
-      {etat.erreur && (
-        <p
-          role="status"
-          style={s("margin:0 0 16px; padding:12px 14px; border-radius:var(--r-bloc); background:var(--rouge-clair); color:var(--rouge-fonce); font-size:13.5px; line-height:1.55;")}
-        >
-          <strong>Les signalements n&apos;ont pas pu être lus.</strong>
-          <br />
-          {etat.erreur}
-          <br />
-          Vérifie que <code>ADMIN_TOKEN</code> a la lecture de{" "}
-          <code>yombal_signalement</code> et de <code>directus_files</code>.
-        </p>
-      )}
-
-      {!etat.erreur && etat.lignes.length === 0 && (
-        <p style={s("margin:0; padding:28px 0; text-align:center; font-size:14px; color:var(--tertiaire);")}>
-          {recherche.trim() || statut
-            ? "Aucun dossier ne correspond à ce filtre."
-            : "Aucun signalement pour l'instant."}
-        </p>
-      )}
-
-      {etat.lignes.length > 0 && (
-        <ul style={s("list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;")}>
-          {etat.lignes.map((ligne) => (
-            <li key={ligne.id}>
-              <Rangee ligne={ligne} ouvrir={() => setOuvertId(ligne.id)} />
-            </li>
+          {STATUTS.map((m) => (
+            <Onglet
+              key={m.valeur}
+              libelle={m.libelle}
+              nombre={etat.compteurs[m.valeur] ?? 0}
+              actif={statut === m.valeur}
+              onClick={() => filtrer(m.valeur)}
+            />
           ))}
-        </ul>
-      )}
-
-      {etat.pages > 1 && (
-        <div style={s("margin-top:16px; display:flex; gap:10px; align-items:center; justify-content:center;")}>
-          <button
-            type="button"
-            disabled={etat.page <= 1 || enCours}
-            onClick={() => setNumero(etat.page - 1)}
-            style={boutonPale(etat.page > 1 && !enCours)}
-          >
-            Précédents
-          </button>
-          <span style={s("font-size:13px; color:var(--tertiaire);")}>
-            page {etat.page} sur {etat.pages}
-          </span>
-          <button
-            type="button"
-            disabled={etat.page >= etat.pages || enCours}
-            onClick={() => setNumero(etat.page + 1)}
-            style={boutonPale(etat.page < etat.pages && !enCours)}
-          >
-            Suivants
-          </button>
         </div>
-      )}
 
-      {ouvert && (
-        <Dossier
-          key={ouvert.id}
-          ligne={ouvert}
-          fermer={() => setOuvertId(null)}
-          remplacer={remplacer}
-        />
-      )}
-    </section>
+        {/* Le secteur choisi plus haut se rappelle ici, avec de quoi le retirer :
+            la carte sélectionnée sort du champ dès qu'on descend dans la file, et
+            une liste filtrée sans qu'on voie par quoi est un piège. */}
+        {secteur !== null && (
+          <div style={s("display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px;")}>
+            <span style={s("font-size:12.5px; color:var(--tertiaire);")}>Secteur :</span>
+            <button
+              type="button"
+              onClick={() => filtrerSecteur(null)}
+              title="Retirer le filtre de secteur"
+              style={s("display:inline-flex; align-items:center; gap:8px; min-height:30px; padding:0 12px; border-radius:999px; font-size:12.5px; font-weight:700; background:var(--vert-tres-clair); color:var(--vert-fonce); cursor:pointer;")}
+            >
+              {secteur === SANS_SECTEUR ? "sans secteur" : secteur}
+              <span aria-hidden="true" style={s("font-size:14px; line-height:1;")}>
+                ×
+              </span>
+            </button>
+          </div>
+        )}
+
+        <div style={s("display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px;")}>
+          <input
+            value={recherche}
+            onChange={(e) => {
+              setRecherche(e.target.value);
+              setNumero(1);
+            }}
+            placeholder="Référence, produit, marque, commune, récit…"
+            style={s(CHAMP + " flex:1; min-width:220px;")}
+          />
+          <span style={s("font-size:13px; color:var(--tertiaire);")}>
+            {enCours
+              ? "Chargement…"
+              : `${etat.total.toLocaleString("fr-FR")} dossier${etat.total > 1 ? "s" : ""}`}
+          </span>
+        </div>
+
+        {etat.erreur && (
+          <p
+            role="status"
+            style={s("margin:0 0 16px; padding:12px 14px; border-radius:var(--r-bloc); background:var(--rouge-clair); color:var(--rouge-fonce); font-size:13.5px; line-height:1.55;")}
+          >
+            <strong>Les signalements n&apos;ont pas pu être lus.</strong>
+            <br />
+            {etat.erreur}
+            <br />
+            Vérifie que <code>ADMIN_TOKEN</code> a la lecture de{" "}
+            <code>yombal_signalement</code> et de <code>directus_files</code>.
+          </p>
+        )}
+
+        {!etat.erreur && etat.lignes.length === 0 && (
+          <p style={s("margin:0; padding:28px 0; text-align:center; font-size:14px; color:var(--tertiaire);")}>
+            {recherche.trim() || statut || secteur !== null
+              ? "Aucun dossier ne correspond à ce filtre."
+              : "Aucun signalement pour l'instant."}
+          </p>
+        )}
+
+        {etat.lignes.length > 0 && (
+          <ul style={s("list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;")}>
+            {etat.lignes.map((ligne) => (
+              <li key={ligne.id}>
+                <Rangee ligne={ligne} ouvrir={() => setOuvertId(ligne.id)} />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {etat.pages > 1 && (
+          <div style={s("margin-top:16px; display:flex; gap:10px; align-items:center; justify-content:center;")}>
+            <button
+              type="button"
+              disabled={etat.page <= 1 || enCours}
+              onClick={() => setNumero(etat.page - 1)}
+              style={boutonPale(etat.page > 1 && !enCours)}
+            >
+              Précédents
+            </button>
+            <span style={s("font-size:13px; color:var(--tertiaire);")}>
+              page {etat.page} sur {etat.pages}
+            </span>
+            <button
+              type="button"
+              disabled={etat.page >= etat.pages || enCours}
+              onClick={() => setNumero(etat.page + 1)}
+              style={boutonPale(etat.page < etat.pages && !enCours)}
+            >
+              Suivants
+            </button>
+          </div>
+        )}
+
+        {ouvert && (
+          <Dossier
+            key={ouvert.id}
+            ligne={ouvert}
+            fermer={() => setOuvertId(null)}
+            remplacer={remplacer}
+          />
+        )}
+      </section>
+    </>
   );
 }
 
