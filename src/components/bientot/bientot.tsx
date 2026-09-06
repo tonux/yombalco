@@ -8,6 +8,7 @@ import { Verrouillage } from "@/components/poc/logo";
 import { CompteARebours } from "@/components/bientot/compte-a-rebours";
 import { Programme } from "@/components/bientot/programme";
 import { LiensLegaux } from "@/components/legal/liens";
+import { Reseaux } from "@/components/contact/reseaux";
 
 /** Publication d'origine, citée telle quelle. */
 const SOURCE = {
@@ -247,31 +248,13 @@ Cette initiative est entièrement citoyenne.
 
           {/* Nous suivre. Placé juste après le formulaire : celui qui vient de
               laisser son adresse est aussi celui qui veut les nouvelles entre
-              deux e-mails. */}
-          <div style={s(monte("1.35s") + " display:flex; flex-direction:column; align-items:center; gap:10px;")}>
+              deux e-mails. Les quatre comptes viennent de `lib/reseaux.ts` — il
+              n'y a plus de poignée écrite en dur dans cette page. */}
+          <div style={s(monte("1.35s") + " display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;")}>
             <span style={s("font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--tertiaire);")}>
               Nous suivre
             </span>
-            <a
-              href="https://x.com/30JPLJP_SN"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={s("display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:0 18px; border:var(--trait-fin) solid var(--bordure); border-radius:var(--r-bouton); background:var(--carte); color:var(--noir); font-size:15px; font-weight:700; text-decoration:none;")}
-            >
-              {/* Le logo X, en aplat : il se lit à cette taille là où le mot
-                  « Twitter » ne se lit plus. */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                width="15"
-                height="15"
-                fill="currentColor"
-                style={s("display:block;")}
-              >
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-              @30JPLJP_SN
-            </a>
+            <Reseaux />
           </div>
         </main>
 

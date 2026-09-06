@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Comptes } from "@/components/bilan/comptes";
 import { Verrouillage } from "@/components/poc/logo";
 import { LiensLegaux } from "@/components/legal/liens";
+import { NousContacter } from "@/components/contact/nous-contacter";
 import { s } from "@/lib/poc/style";
 import { ARRETE_AU, RESTE, enToutesLettres, francs } from "@/lib/bilan";
 import { EDITEUR } from "@/lib/legal";
@@ -157,6 +158,12 @@ export default function PageBilan() {
             />
           </a>
         </section>
+
+        {/* Le contact ferme la page, après l'affiche : qui descend jusqu'au bout
+            d'un bilan est précisément celui qui a une question à poser. */}
+        <div style={s("margin-top:26px;")}>
+          <NousContacter chapeau="Une question sur les comptes, une pièce justificative à demander, ou une nouvelle à nous signaler." />
+        </div>
       </main>
 
       <footer style={s("margin-top:auto; border-top:1px solid var(--bordure); background:var(--carte); padding:20px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap; font-size:13px; color:var(--tertiaire); text-align:center;")}>

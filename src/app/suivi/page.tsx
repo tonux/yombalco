@@ -3,6 +3,7 @@ import { Recherche } from "@/components/suivi/recherche";
 import { Verrouillage } from "@/components/poc/logo";
 import { s } from "@/lib/poc/style";
 import { LiensLegaux } from "@/components/legal/liens";
+import { NousContacter } from "@/components/contact/nous-contacter";
 
 export const metadata: Metadata = {
   title: "Suivre un signalement — #30JoursPourLeJustePrix",
@@ -64,6 +65,13 @@ export default function PageSuivi() {
           </a>
           .
         </p>
+
+        {/* C'est la page où l'on arrive bloqué — référence perdue, dossier qui
+            n'avance pas. Y laisser un moyen de joindre quelqu'un vaut mieux que
+            de renvoyer vers l'accueil. */}
+        <div style={s("margin-top:28px;")}>
+          <NousContacter chapeau="Référence perdue, dossier qui n'avance pas, ou simplement une question : écris-nous." />
+        </div>
       </main>
 
       <footer style={s("margin-top:auto; border-top:1px solid var(--bordure); background:var(--carte); padding:20px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap; font-size:13px; color:var(--tertiaire); text-align:center;")}>

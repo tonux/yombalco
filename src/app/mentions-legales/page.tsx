@@ -9,6 +9,7 @@ import {
   Valeur,
 } from "@/components/legal/page-legale";
 import { CDP, EDITEUR, HEBERGEURS, PUBLICATION, TEXTES } from "@/lib/legal";
+import { RESEAUX_EN_TEXTE } from "@/lib/reseaux";
 
 export const metadata: Metadata = {
   title: "Mentions légales — #30JoursPourLeJustePrix",
@@ -31,6 +32,10 @@ export default function PageMentionsLegales() {
             ["Adresse de contact", EDITEUR.adresse],
             ["Téléphone", EDITEUR.telephone],
             ["Courriel", EDITEUR.courriel],
+            /* Les comptes officiels sont nommés ici parce que c'est la page où
+               l'on vient vérifier qui parle : elle permet de distinguer les
+               comptes de la campagne d'un compte qui s'en réclamerait. */
+            ["Comptes officiels", RESEAUX_EN_TEXTE],
           ]}
         />
 
