@@ -161,6 +161,15 @@ export function Bientot({
             >
               Suivre un signalement déjà déposé
             </a>
+            {/* Le bilan est le pendant de l'appel : on ne peut pas demander des
+                comptes sur les prix sans rendre les siens, et le lien doit être
+                sur la page d'accueil, pas seulement dans un partage. */}
+            <a
+              href="/bilan"
+              style={s("font-size:12.5px; font-weight:600; color:var(--vert); text-decoration:underline;")}
+            >
+              Voir le bilan financier de la campagne
+            </a>
           </div>
 
           <p style={s(monte("1.25s") + " margin:0; max-width:560px; font-size:13px; line-height:1.55; color:var(--tertiaire);")}>
@@ -261,7 +270,7 @@ Cette initiative est entièrement citoyenne.
               >
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
-              @30JPLJP_221
+              @30JPLJP_SN
             </a>
           </div>
         </main>
