@@ -7,12 +7,14 @@
  */
 
 import {
+  ACTE_2,
   dateCourte,
   ligneRendezVous,
   nomDuJour,
   PROGRAMME,
   SITE,
   VERROUILLAGE,
+  type Action,
   type Jour,
   type Ton,
 } from "@/lib/programme";
@@ -37,14 +39,14 @@ export const echapper = (texte: string) =>
    corps, à sa place. */
 const OBJET = "Découvrez notre plan d'action pour lutter contre la vie chère.";
 
-const TITRE = "La tournée médiatique commence !";
+const TITRE = "Acte 2 : place à l'action !";
 
 /* Ligne d'aperçu, celle que la boîte de réception montre après l'objet. Sans
    elle, les clients y déversent le début du balisage. Elle est masquée dans le
    message lui-même — d'où la double précaution `display:none` + hauteur nulle,
    aucun client ne respectant la même. */
 const APERCU =
-  "Les rendez-vous de la semaine : matinales, documentaire, lives et Space.";
+  "Les quatre actions de l'acte 2 : signalement, thé-réalité, atelier recettes et pétition.";
 
 /* Le drapeau du panier, dans les proportions de la charte, l'étoile verte au
    centre du jaune. Il est décrit en tableau et non en dégradé : Outlook ignore
@@ -63,17 +65,23 @@ const RUBAN = [
   { couleur: "#e00810", part: "26%", etoile: false },
 ];
 
-/* Le message tient en trois temps : on salue, on annonce le programme, on
-   appelle à suivre. Le programme lui-même vient de `lib/programme`, celui-là
-   même qu'affiche la page d'attente — un horaire ne doit pas pouvoir être juste
-   sur le site et faux dans la boîte de réception. */
+/* Le message tient en trois temps : on salue, on annonce le plan d'action, on
+   appelle à agir. Le plan lui-même vient de `lib/programme`, celui-là même
+   qu'affiche la page d'attente — un horaire ne doit pas pouvoir être juste sur
+   le site et faux dans la boîte de réception. L'acte en cours passe devant :
+   celui qui s'inscrit aujourd'hui doit lire ce qu'on lui demande de faire
+   avant de lire ce qui a déjà eu lieu. */
 const OUVERTURE = [
   "Hello la Team,",
-  "Notre plan d'action contre la vie chère débute par une étape essentielle : informer et sensibiliser les citoyens.",
+  "Notre plan d'action contre la vie chère a commencé par informer et sensibiliser les citoyens. Place maintenant à l'acte 2 : agir.",
 ];
 
+/* Le rappel de l'acte 1 : une ligne, parce qu'il est passé et que ce qui
+   compte de lui tient désormais dans le bilan. */
+const RAPPEL = ["Pour mémoire, l'acte 1 — la tournée médiatique :"];
+
 const CLOTURE = [
-  "Suivez les rendez-vous, participez aux échanges et partagez le programme.",
+  "Participez aux échanges, signalez les abus et partagez le plan d'action.",
   "Le combat pour le juste prix nous concerne tous ! 30 jours pour informer, dénoncer et agir.",
 ];
 
@@ -100,9 +108,44 @@ const jourHtml = ({ date, ton, rendezVous }: Jour) =>
     .map((r) => `&nbsp;&nbsp;${echapper(ligneRendezVous(r))}`)
     .join("<br>");
 
+/**
+ * Une action de l'acte 2, en un paragraphe : le numéro, le titre, puis le
+ * détail à la ligne. L'objectif chiffré rejoint le détail plutôt que de
+ * prendre une ligne pour lui : une pastille en HTML de messagerie coûte un
+ * tableau, pour un gain que le texte porte aussi bien.
+ */
+const actionHtml = ({ numero, titre, detail, objectif, lien }: Action) => {
+  const suite = [
+    detail,
+    objectif ? `Objectif : ${objectif}.` : null,
+    lien ? `${SITE}${lien.href}` : null,
+  ]
+    .filter((bout): bout is string => Boolean(bout))
+    .map((bout) => `&nbsp;&nbsp;${echapper(bout)}`)
+    .join("<br>");
+
+  return (
+    `<strong style="color:#00783a;">${numero}.</strong> <strong style="color:#0a0a0a;">${echapper(titre)}</strong>` +
+    (suite ? `<br>${suite}` : "")
+  );
+};
+
+/** La même action en clair, pour la version texte et rien d'autre. */
+const actionTexte = ({ numero, titre, detail, objectif, lien }: Action) =>
+  [
+    `${numero}. ${titre}`,
+    detail ? `   ${detail}` : null,
+    objectif ? `   Objectif : ${objectif}.` : null,
+    lien ? `   ${SITE}${lien.href}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
 const CORPS = [
   ...OUVERTURE,
-  '<strong style="color:#0a0a0a;">Au programme :</strong>',
+  `<strong style="color:#0a0a0a;">Acte ${ACTE_2.numero} — ${echapper(ACTE_2.titre)} :</strong>`,
+  ...ACTE_2.actions.map(actionHtml),
+  ...RAPPEL,
   ...PROGRAMME.map(jourHtml),
   ...CLOTURE,
   `<a href="${SITE}" style="color:#00783a; font-weight:bold;">${SITE.replace(/^https:\/\//, "")}</a>`,
@@ -112,7 +155,9 @@ const CORPS = [
 /** La même chose en clair, pour la version texte et rien d'autre. */
 const CORPS_TEXTE = [
   ...OUVERTURE,
-  "AU PROGRAMME",
+  `ACTE ${ACTE_2.numero} — ${ACTE_2.titre.toUpperCase()}`,
+  ...ACTE_2.actions.map(actionTexte),
+  ...RAPPEL,
   ...PROGRAMME.map(
     ({ date, rendezVous }) =>
       `${nomDuJour(date)} ${dateCourte(date)}\n${rendezVous

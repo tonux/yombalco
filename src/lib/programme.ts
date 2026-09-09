@@ -1,5 +1,10 @@
 /**
- * Le programme de la tournée médiatique, écrit une seule fois.
+ * Le plan d'action de la campagne, écrit une seule fois.
+ *
+ * Il se lit en actes. L'acte 1 était la tournée médiatique — informer et
+ * sensibiliser ; c'est le seul qui soit daté jour par jour, et il est passé.
+ * L'acte 2 est ce qui se fait maintenant : quatre actions qui n'ont pas
+ * d'horaire mais un ordre, celui de l'affiche.
  *
  * La page d'attente et le courriel de confirmation le montrent tous les deux.
  * Recopié dans les deux fichiers, il finirait par diverger — et un horaire
@@ -65,6 +70,68 @@ export const PROGRAMME: Jour[] = [
     rendezVous: [{ canal: "X", format: "Space sur la vie chère" }],
   },
 ];
+
+/* ---------------------------------------------------------------------------
+   Acte 2 — la lutte contre la vie chère
+   --------------------------------------------------------------------------- */
+
+/**
+ * Une action de l'acte 2.
+ *
+ * Pas de date : ces quatre actions courent en parallèle sur le reste de la
+ * campagne, et leur donner un jour serait promettre un calendrier que
+ * l'affiche n'annonce pas. Le numéro, lui, est celui de l'affiche — c'est
+ * l'ordre dans lequel on en parle en réunion comme dans les partages.
+ */
+export type Action = {
+  numero: number;
+  titre: string;
+  /** Ce que l'action recouvre, quand le titre seul ne le dit pas. */
+  detail?: string;
+  /** L'objectif chiffré, quand l'action en porte un. */
+  objectif?: string;
+  /** L'endroit où agir, quand il existe déjà. */
+  lien?: { texte: string; href: string };
+  ton: Ton;
+};
+
+export const ACTE_2: { numero: number; titre: string; actions: Action[] } = {
+  numero: 2,
+  titre: "Lutte contre la vie chère",
+  actions: [
+    {
+      numero: 1,
+      titre: "Signalement des abus",
+      detail:
+        "Chaque hausse constatée est déposée, documentée et transmise aux autorités compétentes.",
+      lien: { texte: "Signaler sur yombal.co", href: "/signaler" },
+      ton: "vert",
+    },
+    {
+      numero: 2,
+      titre: "Thé-réalité — la vie au prix fort",
+      detail:
+        "Échanges, dans les quartiers, avec les citoyens sur la vie chère et ses conséquences.",
+      ton: "jaune",
+    },
+    {
+      numero: 3,
+      titre: "Atelier recettes anti-vie chère",
+      detail:
+        "Cuisiner ensemble des menus complets, sains et tenables sur un budget de tous les jours.",
+      objectif: "Moins de 10 000 FCFA",
+      ton: "rouge",
+    },
+    {
+      numero: 4,
+      titre: "Pétition citoyenne",
+      detail:
+        "Signez et faites signer pour exiger des mesures concrètes contre la vie chère.",
+      objectif: "10 000 signatures",
+      ton: "vert",
+    },
+  ],
+};
 
 /*
  * Le nom du jour n'est pas écrit à côté de sa date : il en est déduit.

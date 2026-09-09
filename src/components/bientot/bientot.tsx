@@ -6,6 +6,7 @@ import { ETAT_INITIAL } from "@/lib/inscription";
 import { s, sx } from "@/lib/poc/style";
 import { Verrouillage } from "@/components/poc/logo";
 import { CompteARebours } from "@/components/bientot/compte-a-rebours";
+import { ActeDeux } from "@/components/bientot/acte-deux";
 import { Programme } from "@/components/bientot/programme";
 import { LiensLegaux } from "@/components/legal/liens";
 import { Reseaux } from "@/components/contact/reseaux";
@@ -169,7 +170,7 @@ export function Bientot({
               href="/bilan"
               style={s("font-size:12.5px; font-weight:600; color:var(--vert); text-decoration:underline;")}
             >
-              Voir le bilan financier de la campagne
+              Voir le bilan de la campagne — mobilisation et comptes
             </a>
           </div>
 
@@ -258,10 +259,13 @@ Cette initiative est entièrement citoyenne.
           </div>
         </main>
 
-        {/* Le programme passe avant la citation : c'est le seul contenu daté
-            de la page, il périme, l'appel non. Sur grand écran, cette colonne
-            défile pour elle-même — la timeline s'allongera jour après jour. */}
-        <div className="jp-agenda">
+        {/* Le plan d'action passe avant la citation : c'est le seul contenu
+            daté de la page, il périme, l'appel non. L'acte en cours ouvre la
+            colonne et l'acte accompli la referme — on lit d'abord ce qu'on
+            nous demande de faire, ensuite ce qui a déjà eu lieu. Sur grand
+            écran, cette colonne défile pour elle-même. */}
+        <div className="jp-agenda" style={s("display:flex; flex-direction:column; gap:16px;")}>
+          <ActeDeux />
           <Programme />
         </div>
       </div>
