@@ -41,12 +41,12 @@ export function Glyphe({ cle, taille = 15 }: { cle: Reseau["cle"]; taille?: numb
 /**
  * La rangée de comptes.
  *
- * Une grille et non une rangée qui passe à la ligne : les quatre libellés
- * n'ont pas la même longueur, et laissés à leur largeur propre ils tombent en
- * 3 + 1 dès qu'il manque dix pixels — ce qui arrive au gré de la police
- * chargée. En colonnes égales, la répartition est la même partout : quatre de
- * front sur un écran large, deux par deux sur un téléphone, jamais une ligne
- * orpheline.
+ * Les quatre libellés n'ont pas la même longueur. Chacun prend la sienne et
+ * les boutons se partagent l'espace restant, plutôt que d'être coulés dans
+ * des colonnes égales : c'est la seule façon que la plus longue poignée soit
+ * lisible en entier dans une colonne étroite. Ils passent à la ligne ensemble
+ * quand la largeur ne suffit plus — quatre de front sur un écran large, deux
+ * par deux sur un téléphone.
  */
 export function Reseaux({
   taille = "normale",
@@ -58,14 +58,27 @@ export function Reseaux({
 
   return (
     <ul
+      /* Une rangée souple, et non plus une grille à colonnes égales.
+         
+         Les colonnes égales garantissaient une répartition identique partout,
+         mais elles donnaient à chaque compte la même largeur — celle du plus
+         étroit que la colonne pouvait offrir. Dans la colonne d'accueil, plus
+         resserrée que le bloc de contact, cette part ne suffisait plus à
+         `@30JPLJP_SN` : la poignée se coupait en « @30JPLJP_… ». Une poignée
+         tronquée est une poignée qu'on ne peut ni lire ni retaper, ce qui est
+         un défaut plus grave qu'une ligne inégale.
+         
+         Chaque bouton prend donc sa largeur propre et se partage le reste
+         (`flex:1 1 auto`) : les quatre tiennent de front là où ils tiennent,
+         se répartissent l'espace en trop, et passent à la ligne ensemble
+         quand la place manque vraiment. */
       style={s(
-        "margin:0; padding:0; list-style:none; display:grid;" +
-          " grid-template-columns:repeat(auto-fit,minmax(148px,1fr));" +
+        "margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap;" +
           (compact ? " gap:8px;" : " gap:10px;"),
       )}
     >
       {RESEAUX.map((reseau) => (
-        <li key={reseau.cle} style={s("display:block; min-width:0;")}>
+        <li key={reseau.cle} style={s("flex:1 1 auto; min-width:0;")}>
           <a
             href={reseau.url}
             target="_blank"

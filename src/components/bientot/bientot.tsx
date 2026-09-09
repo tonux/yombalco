@@ -3,9 +3,11 @@
 import { useActionState } from "react";
 import { inscrire } from "@/app/actions";
 import { ETAT_INITIAL } from "@/lib/inscription";
+import type { EtatVeille } from "@/lib/sondel";
 import { s, sx } from "@/lib/poc/style";
 import { Verrouillage } from "@/components/poc/logo";
-import { CompteARebours } from "@/components/bientot/compte-a-rebours";
+import { BandeauVeille } from "@/components/sondel/bandeau";
+import { CarteVeille } from "@/components/sondel/carte";
 import { ActeDeux } from "@/components/bientot/acte-deux";
 import { Programme } from "@/components/bientot/programme";
 import { LiensLegaux } from "@/components/legal/liens";
@@ -109,10 +111,15 @@ function Marque({ src }: { src: string | null }) {
 export function Bientot({
   logo = null,
   dateLancement,
+  etatVeille,
 }: {
   logo?: string | null;
   /** Date ISO de l'ouverture, celle que vise le décompte. */
   dateLancement: string;
+  /* L'état de la veille est calculé par la page, au rendu serveur, et non ici :
+     le navigateur doit trouver au premier rendu exactement ce que le serveur a
+     écrit, sans quoi React signale une divergence d'hydratation. */
+  etatVeille: EtatVeille;
 }) {
   const [etat, action, enCours] = useActionState(inscrire, ETAT_INITIAL);
   const ton = etat.statut === "vide" ? null : TON[etat.statut];
@@ -127,6 +134,11 @@ export function Bientot({
           que 8 : l'étoile du jaune a besoin de cette hauteur pour se lire
           comme une étoile et non comme un point vert. */}
       <div style={s("height:10px; background:var(--ruban); transform-origin:left; animation:jp-barre 1.1s cubic-bezier(.2,.8,.2,1) both;")} />
+
+      {/* La veille est le seul contenu de cette page qui expire cette semaine :
+          elle passe donc avant la marque elle-même. Le bandeau se retire tout
+          seul une fois les cinq minutes écoulées. */}
+      <BandeauVeille etatInitial={etatVeille} />
 
       {/* Deux colonnes au-delà de 1000 px, une seule en dessous : la bascule
           est dans `globals.css`, seul endroit où une requête média est
@@ -255,7 +267,15 @@ Cette initiative est entièrement citoyenne.
             <span style={s("font-size:12.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--tertiaire);")}>
               Nous suivre
             </span>
-            <Reseaux />
+            {/* La grille des comptes a besoin d'une largeur pour se répartir.
+                `align-items:center` sur la colonne réduit sinon la liste à sa
+                largeur de contenu, et une grille `auto-fit` sans largeur
+                définie retombe sur une seule colonne — les quatre comptes
+                s'empilaient. Ce conteneur lui rend la largeur de la colonne :
+                ils reprennent leur rangée. */}
+            <div style={s("width:100%;")}>
+              <Reseaux />
+            </div>
           </div>
         </main>
 
@@ -264,7 +284,8 @@ Cette initiative est entièrement citoyenne.
             colonne et l'acte accompli la referme — on lit d'abord ce qu'on
             nous demande de faire, ensuite ce qui a déjà eu lieu. Sur grand
             écran, cette colonne défile pour elle-même. */}
-        <div className="jp-agenda" style={s("display:flex; flex-direction:column; gap:16px;")}>
+        <div style={s("display:flex; flex-direction:column; gap:16px;")}>
+          <CarteVeille etatInitial={etatVeille} />
           <ActeDeux />
           <Programme />
         </div>

@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Metadata } from "next";
 import { Bientot } from "@/components/bientot/bientot";
 import { PocSamaPanier } from "@/components/poc/shell";
+import { etatVeille } from "@/lib/sondel";
 
 /* Le drapeau est lu à chaque requête, pas figé au build : basculer la variable
    puis redémarrer suffit, sans reconstruire. */
@@ -39,6 +40,9 @@ export default function Page() {
     <Bientot
       logo={logoDisponible() ? LOGO : null}
       dateLancement={dateLancement()}
+      /* L'état de la veille est lu ici, au rendu serveur, et descendu tel quel :
+         la page est déjà `force-dynamic`, il est donc frais à chaque requête. */
+      etatVeille={etatVeille(Date.now())}
     />
   );
 }

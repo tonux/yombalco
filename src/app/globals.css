@@ -156,11 +156,20 @@ button {
    d'équivalent dans l'attribut `style`, la bascule vit forcément ici.
 
    Sur téléphone, la page reste une seule colonne dans l'ordre de lecture :
-   marque, décompte, inscription, puis le programme. À partir de 1000 px,
-   l'accueil tient la gauche et le programme la droite : la campagne dure
-   trente jours, la timeline va s'allonger, et elle ne doit pas pour autant
-   repousser le formulaire hors de l'écran. C'est aussi pour ça qu'elle défile
-   dans sa propre colonne plutôt que d'étirer la page.
+   marque, décompte, inscription, puis le plan d'action. À partir de 1000 px,
+   l'accueil tient la gauche et le plan d'action la droite.
+
+   Cette colonne a d'abord défilé dans son propre cadre, borné à la hauteur de
+   l'écran, pour que la timeline ne repousse pas le formulaire hors de vue.
+   Elle porte désormais trois cartes — la veille, l'acte en cours, l'acte
+   accompli — et ce cadre la tronquait : le pied de page s'affichait alors que
+   la deuxième carte était encore coupée en deux, et rien ne signalait qu'il
+   fallait défiler *dans* la colonne pour lire la suite.
+
+   C'est donc la page entière qui défile maintenant, aussi loin que la colonne
+   la plus haute le demande. Les deux colonnes partent du haut au lieu d'être
+   centrées : le formulaire reste dans le premier écran, ce qui était le seul
+   but du cadre, et la lecture se poursuit d'un seul mouvement.
    --------------------------------------------------------------------------- */
 
 .jp-scene {
@@ -184,14 +193,13 @@ button {
     max-width: 1200px;
     padding: 0 40px 48px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 470px);
-    align-items: center;
+    /* `start` et non `center` : centrées, les deux colonnes se décalent l'une
+       par rapport à l'autre à mesure que le plan d'action s'allonge, et la
+       marque se met à flotter au milieu d'un blanc qui grandit. */
+    align-items: start;
+    align-content: start;
+    padding-top: 8px;
     gap: 56px;
-  }
-
-  .jp-agenda {
-    max-height: calc(100vh - 96px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 
   /* La colonne d'accueil ne fait plus qu'une demi-page : la marque et le titre
@@ -202,6 +210,7 @@ button {
   .jp-accueil {
     gap: 26px !important;
     padding-top: 24px !important;
+    justify-content: flex-start !important;
   }
 
   .jp-marque {
