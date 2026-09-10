@@ -109,6 +109,18 @@ const jourHtml = ({ date, ton, rendezVous }: Jour) =>
     .join("<br>");
 
 /**
+ * L'adresse complète d'un lien d'action.
+ *
+ * Le programme en garde deux sortes : un chemin du site (« /signaler »), qui
+ * n'a de sens qu'une fois préfixé, et une adresse déjà entière vers un site
+ * tiers — la pétition. Un courriel n'a pas de page courante d'où résoudre un
+ * chemin : tout doit partir absolu, mais préfixer ce qui l'est déjà donnerait
+ * une adresse morte.
+ */
+const adresse = (href: string) =>
+  href.startsWith("http") ? href : `${SITE}${href}`;
+
+/**
  * Une action de l'acte 2, en un paragraphe : le numéro, le titre, puis le
  * détail à la ligne. L'objectif chiffré rejoint le détail plutôt que de
  * prendre une ligne pour lui : une pastille en HTML de messagerie coûte un
@@ -118,7 +130,7 @@ const actionHtml = ({ numero, titre, detail, objectif, lien }: Action) => {
   const suite = [
     detail,
     objectif ? `Objectif : ${objectif}.` : null,
-    lien ? `${SITE}${lien.href}` : null,
+    lien ? adresse(lien.href) : null,
   ]
     .filter((bout): bout is string => Boolean(bout))
     .map((bout) => `&nbsp;&nbsp;${echapper(bout)}`)
@@ -136,7 +148,7 @@ const actionTexte = ({ numero, titre, detail, objectif, lien }: Action) =>
     `${numero}. ${titre}`,
     detail ? `   ${detail}` : null,
     objectif ? `   Objectif : ${objectif}.` : null,
-    lien ? `   ${SITE}${lien.href}` : null,
+    lien ? `   ${adresse(lien.href)}` : null,
   ]
     .filter(Boolean)
     .join("\n");

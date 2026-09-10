@@ -105,10 +105,18 @@ export function ActeDeux() {
                     </span>
                   ) : null}
 
+                  {/* Un lien qui sort du site s'ouvre à côté : la page
+                      d'attente est un point de repère qu'on ne veut pas
+                      faire perdre à quelqu'un parti signer ailleurs.
+                      `display:block` le pose sous la pastille d'objectif
+                      plutôt qu'à sa suite, sur une ligne à lui. */}
                   {lien ? (
                     <a
                       href={lien.href}
-                      style={s("display:inline-block; margin-top:8px; font-size:13.5px; font-weight:700; color:var(--vert); text-decoration:underline;")}
+                      {...(lien.href.startsWith("http")
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {})}
+                      style={s("display:block; width:fit-content; margin-top:8px; font-size:13.5px; font-weight:700; color:var(--vert); text-decoration:underline;")}
                     >
                       {lien.texte} →
                     </a>
