@@ -126,7 +126,7 @@ export const ACTE_2: { numero: number; titre: string; actions: Action[] } = {
       numero: 4,
       titre: "Pétition citoyenne",
       detail:
-        "Signez et faites signer pour exiger des mesures concrètes contre la vie chère.",
+        "Signez et faites signer pour exiger des mesures concrètes contre la vie chère. Lien vers la pétition sur https://www.kaddu.org/petitions/vie-chere-au-senegal-",
       objectif: "10 000 signatures",
       ton: "vert",
     },
