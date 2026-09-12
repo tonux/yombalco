@@ -184,6 +184,12 @@ export function Bientot({
             >
               Voir le bilan de la campagne — mobilisation et comptes
             </a>
+            <a
+              href="/annonces"
+              style={s("font-size:12.5px; font-weight:600; color:var(--vert); text-decoration:underline;")}
+            >
+              Suivre les annonces du gouvernement contre la vie chère
+            </a>
           </div>
 
           <p style={s(monte("1.25s") + " margin:0; max-width:560px; font-size:13px; line-height:1.55; color:var(--tertiaire);")}>

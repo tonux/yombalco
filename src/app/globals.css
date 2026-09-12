@@ -25,6 +25,21 @@
 
   --noir: #0a0a0a;            /* structure, contour, titres */
 
+  /* Échelle de suivi des annonces (`/annonces`) — reprise de la fiche
+     « Juste Prix » : 🟡 annoncé, 🔵 décidé, 🟠 en mise en œuvre, 🟢 effectif,
+     🔴 retard. Le jaune, le vert et le rouge sont ceux de la marque ; le bleu
+     et l'orange n'existent que pour cette échelle et ne servent nulle part
+     ailleurs. */
+  --bleu: #1d5fd1;
+  --bleu-clair: #eef4fe;
+  --bleu-bordure: #bcd3f7;
+  --bleu-texte: #174a9f;
+
+  --orange: #ea6a0a;
+  --orange-clair: #fff3e8;
+  --orange-bordure: #f7cda6;
+  --orange-texte: #a44a06;
+
   /* Neutres */
   --carte: #ffffff;
   --fond: #f4f5f4;
