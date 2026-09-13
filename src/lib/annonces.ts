@@ -112,7 +112,14 @@ export type Indicateur = {
 export type Mesure = {
   numero: string;
   titre: string;
+  /** Deux ou trois mots, pour les puces et le tableau où la place est comptée. */
+  titreCourt: string;
   secteur: string;
+  /**
+   * Ce qui ferait passer la mesure à l'étape suivante — ce que le lecteur doit
+   * guetter. Absent une fois la mesure effective.
+   */
+  prochaineEtape?: string;
   /** Ce qui a été annoncé, en deux ou trois phrases. */
   resume: string;
   /** Du plus ancien au plus récent. Le premier événement est l'annonce. */
@@ -137,7 +144,9 @@ export const MESURES: Mesure[] = [
   {
     numero: "01",
     titre: "Gel temporaire des loyers",
+    titreCourt: "Gel des loyers",
     secteur: "Logement",
+    prochaineEtape: "Publication de l'arrêté ministériel fixant le gel.",
     resume:
       "Le gouvernement annonce un gel temporaire des loyers, qui doit faire l'objet d'un arrêté ministériel. L'annonce vise à lutter contre la spéculation immobilière et à revoir le mode de calcul des surfaces corrigées.",
     historique: [
@@ -162,7 +171,10 @@ export const MESURES: Mesure[] = [
   {
     numero: "02",
     titre: "Importation temporaire de produits maraîchers",
+    titreCourt: "Carotte et chou",
     secteur: "Alimentation",
+    prochaineEtape:
+      "Délivrance de l'autorisation d'importer, avec les produits et volumes concernés.",
     resume:
       "Une autorisation temporaire d'importer certains produits maraîchers, notamment la carotte et le chou, est annoncée pour répondre aux tensions saisonnières sur l'offre et contribuer à stabiliser les prix.",
     historique: [
@@ -187,7 +199,10 @@ export const MESURES: Mesure[] = [
   {
     numero: "03",
     titre: "Observatoire permanent de la vie chère",
+    titreCourt: "Observatoire",
     secteur: "Pouvoir d'achat",
+    prochaineEtape:
+      "Publication de l'acte de création, avec sa composition et ses missions.",
     resume:
       "Le gouvernement annonce la création d'un Observatoire permanent de la vie chère, chargé de suivre l'évolution des prix et de renforcer la protection des consommateurs.",
     historique: [
@@ -250,3 +265,19 @@ export const joursEntre = (debut: string, maintenant: number): number =>
 
 export const indicateursVerifies = (mesure: Mesure): number =>
   mesure.indicateurs.filter(({ etat }) => etat !== "a-verifier").length;
+
+/** L'étape que la mesure doit franchir ensuite, ou `null` si elle est effective. */
+export const etapeSuivante = (mesure: Mesure): Echelon | null =>
+  ETAPES_SUIVI[etapeAtteinte(mesure) + 1] ?? null;
+
+export type EntreeJournal = Evenement & { mesure: Mesure };
+
+/**
+ * Tous les changements, toutes mesures confondues, du plus récent au plus
+ * ancien : ce que cherche celui qui revient voir ce qui a bougé depuis sa
+ * dernière visite.
+ */
+export const journal = (): EntreeJournal[] =>
+  MESURES.flatMap((mesure) =>
+    mesure.historique.map((evenement) => ({ ...evenement, mesure })),
+  ).sort((a, b) => b.date.localeCompare(a.date));

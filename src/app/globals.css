@@ -487,3 +487,164 @@ button {
   outline: 2px solid var(--vert);
   outline-offset: 2px;
 }
+
+/* ---------------------------------------------------------------------------
+   Mise en page du tableau de bord des annonces (préfixe `an-`).
+
+   Même contrainte que plus haut : styles en ligne, donc bascules ici.
+
+   Sur téléphone, tout tient en une colonne dans l'ordre de lecture : les
+   chiffres, le parcours des mesures ramené à une liste de statuts, puis le
+   détail. Une rangée de puces reste collée en haut de l'écran pour sauter
+   d'une mesure à l'autre sans remonter toute la page.
+
+   À partir de 1024 px, la page prend toute la largeur : le parcours s'étale
+   en cinq colonnes — on voit d'un regard où chaque mesure se trouve — et le
+   détail laisse la droite à un flanc qui reste en place pendant qu'on lit.
+   --------------------------------------------------------------------------- */
+
+.an-cadre {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-inline: 20px;
+}
+
+.an-hero,
+.an-corps,
+.an-mesure-corps,
+.an-pied {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.an-parcours {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* Sur téléphone, un statut sans mesure se réduit à sa ligne de titre : cinq
+   blocs dont trois vides repousseraient le détail d'un écran entier. Leur
+   définition reste lisible dans le dépliant « Que veut dire chaque statut ? ». */
+.an-colonne.vide .an-critere {
+  display: none;
+}
+
+.an-colonne.vide {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between;
+}
+
+.an-puces {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.an-puces-liste {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.an-puces-liste::-webkit-scrollbar {
+  display: none;
+}
+
+/* La barre collante masquerait le haut d'une carte atteinte par une ancre. */
+.an-ancre {
+  scroll-margin-top: 72px;
+}
+
+.an-flanc-sommaire,
+.an-large {
+  display: none;
+}
+
+.an-lien-carte:hover {
+  text-decoration: none;
+  border-color: var(--noir) !important;
+}
+
+@media (min-width: 760px) {
+  .an-hero {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 36px;
+  }
+
+  .an-mesure-corps {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .an-pied {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@media (min-width: 1024px) {
+  .an-cadre {
+    padding-inline: 32px;
+  }
+
+  .an-parcours {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .an-colonne.vide {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start;
+  }
+
+  .an-colonne.vide .an-critere,
+  .an-large {
+    display: block;
+  }
+
+  .an-mobile {
+    display: none !important;
+  }
+
+  .an-corps {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: 28px;
+  }
+
+  .an-flanc {
+    position: sticky;
+    top: 20px;
+  }
+
+  .an-flanc-sommaire {
+    display: block;
+  }
+
+  .an-puces {
+    display: none;
+  }
+
+  .an-ancre {
+    scroll-margin-top: 20px;
+  }
+}
+
+/* Sur téléphone, les deux colonnes d'une carte se fondent en une seule liste
+   pour pouvoir réordonner : ce qu'on vérifie passe avant l'historique, qui
+   ferme la carte. Sur grand écran, l'historique reste sous le résumé. */
+@media (max-width: 759px) {
+  .an-col {
+    display: contents !important;
+  }
+
+  .an-historique {
+    order: 1;
+  }
+}
