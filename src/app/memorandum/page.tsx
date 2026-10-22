@@ -255,7 +255,7 @@ export default function PageMemorandum() {
           </h3>
           <div style={s("display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px;")}>
             {DEMANDES.map((demande) => (
-              <div key={demande} style={s("background:var(--carte); border:var(--trait-fin) solid var(--bordure); border-left:4px solid var(--jaune); border-radius:var(--r-bloc); padding:14px 16px; font-size:14px; font-weight:700; line-height:1.5; color:var(--texte);")}>
+              <div key={demande} style={s("background:var(--carte); border-radius:var(--r-bloc); padding:14px 16px; font-size:14px; font-weight:700; line-height:1.5; color:var(--texte);")}>
                 {demande}
               </div>
             ))}

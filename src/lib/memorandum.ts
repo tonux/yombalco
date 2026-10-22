@@ -127,3 +127,30 @@ export const SUITE: { titre: string; texte: string }[] = [
     texte: "Les activités de terrain sont suspendues pendant les Jeux Olympiques de la Jeunesse, pour contribuer à leur réussite. La veille citoyenne continue en ligne sur Yombal.",
   },
 ];
+
+/* Les jours qui closent la campagne, tels que la timeline de l'accueil les
+   montre à la suite des actes. */
+export const CHRONOLOGIE: {
+  date: string;
+  ton: "vert" | "jaune" | "rouge";
+  etapes: { titre: string; detail: string }[];
+}[] = [
+  {
+    date: DATE_MEMORANDUM,
+    ton: "vert",
+    etapes: [
+      {
+        titre: "Mémorandum signé",
+        detail: "Avec Me Aly Kane (R3 Deggu), Amnesty International Sénégal et Xuman",
+      },
+    ],
+  },
+  {
+    date: DATE_DECLARATION,
+    ton: "rouge",
+    etapes: [
+      { titre: "Déclaration de presse", detail: "Le bilan des 30 jours et nos demandes" },
+      { titre: "Commerçants du juste prix", detail: "Lancement de l'initiative" },
+    ],
+  },
+];

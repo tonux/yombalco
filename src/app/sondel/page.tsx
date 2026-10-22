@@ -8,6 +8,8 @@ import { Verrouillage } from "@/components/poc/logo";
 import { LiensLegaux } from "@/components/legal/liens";
 import { Reseaux } from "@/components/contact/reseaux";
 import { s } from "@/lib/poc/style";
+import { enToutesLettres } from "@/lib/bilan";
+import { DATE_DECLARATION } from "@/lib/memorandum";
 import {
   DATE_VEILLE,
   DEBUT_VEILLE,
@@ -99,6 +101,32 @@ export default function PageSondel() {
       </header>
 
       <main style={s("padding:36px 0 56px; display:flex; flex-direction:column; gap:44px;")}>
+        {/* La veille est passée, la campagne a rendu ses conclusions : qui
+            arrive ici par l'affiche doit d'abord trouver où elle a mené. */}
+        <section style={s(SECTION)}>
+          <a
+            href="/memorandum"
+            style={s("display:flex; align-items:center; justify-content:space-between; gap:14px 20px; flex-wrap:wrap; padding:18px 20px; border:var(--trait) solid var(--jaune); border-radius:var(--r-carte); background:rgba(253,192,3,.08); text-decoration:none; color:#fff;")}
+          >
+            <span style={s("display:flex; flex-direction:column; gap:5px; min-width:0; flex:1 1 320px;")}>
+              <span style={s(TITRE_POLICE + " font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--jaune);")}>
+                Nouveau · {enToutesLettres(DATE_DECLARATION)}
+              </span>
+              <span style={s(TITRE_POLICE + " font-size:clamp(17px,3.4vw,21px); font-weight:800; letter-spacing:-.02em; line-height:1.2; color:#fff; text-wrap:balance;")}>
+                Le mémorandum remis aux autorités
+              </span>
+              <span style={s("font-size:14px; line-height:1.55; " + CORPS + " text-wrap:pretty;")}>
+                Le bilan des 30 jours et nos recommandations contre la vie
+                chère, dont la transparence sur les tarifs de l&apos;électricité
+                et la saisine de la CRSE sur les compteurs Woyofal.
+              </span>
+            </span>
+            <span style={s("display:inline-flex; align-items:center; min-height:40px; padding:0 16px; border-radius:var(--r-bouton); background:var(--jaune); color:var(--noir); " + TITRE_POLICE + " font-size:13.5px; font-weight:800; white-space:nowrap;")}>
+              Lire le mémorandum →
+            </span>
+          </a>
+        </section>
+
         {/* ------------------------------------------------------------------
             L'appel
             ------------------------------------------------------------------ */}

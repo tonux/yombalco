@@ -10,6 +10,7 @@ import { BandeauVeille } from "@/components/sondel/bandeau";
 import { CarteVeille } from "@/components/sondel/carte";
 import { ActeDeux } from "@/components/bientot/acte-deux";
 import { Programme } from "@/components/bientot/programme";
+import { Memorandum } from "@/components/bientot/memorandum";
 import { LiensLegaux } from "@/components/legal/liens";
 import { Reseaux } from "@/components/contact/reseaux";
 
@@ -297,6 +298,7 @@ Cette initiative est entièrement citoyenne.
             nous demande de faire, ensuite ce qui a déjà eu lieu. Sur grand
             écran, cette colonne défile pour elle-même. */}
         <div style={s("display:flex; flex-direction:column; gap:16px;")}>
+          <Memorandum />
           <CarteVeille etatInitial={etatVeille} />
           <ActeDeux />
           <Programme />
