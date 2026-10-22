@@ -190,6 +190,12 @@ export function Bientot({
             >
               Suivre les annonces du gouvernement contre la vie chère
             </a>
+            <a
+              href="/memorandum"
+              style={s("font-size:12.5px; font-weight:600; color:var(--vert); text-decoration:underline;")}
+            >
+              Lire le mémorandum remis aux autorités
+            </a>
           </div>
 
           <p style={s(monte("1.25s") + " margin:0; max-width:560px; font-size:13px; line-height:1.55; color:var(--tertiaire);")}>
