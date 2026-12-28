@@ -5,6 +5,11 @@ Portage en Next.js du prototype **« POC Yombal v2.dc.html »** (dossier
 de la maquette : le prototype se manipule ici comme dans Claude Design, mais dans
 un projet qui peut évoluer.
 
+> **Nouveau sur le projet ?** Lire d'abord [`ARCHITECTURE.md`](ARCHITECTURE.md) :
+> la stack, les choix structurants, l'organisation du code, le modèle de données
+> et ce qui n'existe pas encore. Ce README-ci décrit le fonctionnement écran par
+> écran.
+
 ## Démarrer
 
 ```bash
